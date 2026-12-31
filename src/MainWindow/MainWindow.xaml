@@ -1,0 +1,823 @@
+﻿<Window x:Class="Cindra.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Cindra"
+        mc:Ignorable="d"
+        Title="Cindra" Height="760" Width="1320" MinWidth="960" MinHeight="600"
+        Background="{StaticResource Brush.Window}" WindowStyle="None" ResizeMode="CanResize"
+        Foreground="{StaticResource Brush.Text}" FontFamily="{StaticResource Font.Text}" UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="10"/>
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="RootWindowGrid" Background="{StaticResource Brush.Window}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Rectangle x:Name="DialogShade" Grid.RowSpan="2" Panel.ZIndex="100" Fill="#8C050507" Visibility="Collapsed"/>
+
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                <Image Source="{StaticResource Image.Wordmark}" Height="17" Margin="0,0,1,4" VerticalAlignment="Center" AutomationProperties.Name="Cindra"/>
+                <TextBlock x:Name="LblWindowSubtitle" Text="{local:Tr window.subtitle}" Foreground="{StaticResource Brush.TextMuted}" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Content="&#xE921;" Style="{StaticResource Button.Window}" Click="BtnMinimize_Click"/>
+                <Button x:Name="BtnMaximizeIcon" Content="&#xE922;" Style="{StaticResource Button.Window}" Click="BtnMaximize_Click"/>
+                <Button Content="&#xE8BB;" Style="{StaticResource Button.WindowClose}" Click="BtnClose_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="10,0,10,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ScrollViewer x:Name="LobbyView" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto" KeyDown="Lobby_KeyDown">
+                <Grid MaxWidth="860" Margin="16,12,16,28" VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource Panel}" Padding="0" CornerRadius="22">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="430"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="{StaticResource Brush.Hero}" CornerRadius="21,0,0,21" Padding="30">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Bottom" Background="#40000000" CornerRadius="12" Padding="14,10" Margin="0,20,0,0"
+                                            Visibility="{Binding Visibility, ElementName=LobbyAddressPanel}">
+                                        <DockPanel x:Name="LobbyAddressPanel">
+                                            <Button x:Name="BtnCopyAddress" DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Margin="8,0,0,0" VerticalAlignment="Center" Click="BtnCopyAddress_Click"/>
+                                            <TextBlock x:Name="LblLobbyAddress" Foreground="#D4D4D8" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <Image Source="{StaticResource Image.Wordmark}" Width="230" HorizontalAlignment="Left" AutomationProperties.Name="Cindra"/>
+                                        <TextBlock Text="{local:Tr lobby.tagline}" Foreground="#D4B4B6" FontSize="14" TextWrapping="Wrap" LineHeight="21" Margin="0,18,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Margin="32,30" VerticalAlignment="Center">
+                                <DockPanel Margin="0,0,0,18">
+                                    <Button x:Name="BtnLobbyAvatar" DockPanel.Dock="Left" Style="{StaticResource Button.Ghost}" Padding="0" Margin="0,0,16,0" ToolTip="{local:Tr settings.avatarChoose}" Click="BtnChooseAvatar_Click">
+                                        <Ellipse x:Name="ImgLobbyAvatar" Width="62" Height="62"/>
+                                    </Button>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblUser" Text="{local:Tr settings.name}" Style="{StaticResource Text.Label}"/>
+                                        <TextBox x:Name="TxtUsername" Text="Guest" MaxLength="32"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="150"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock x:Name="LblHostIp" Text="{local:Tr top.hostIp}" Style="{StaticResource Text.Label}"/>
+                                        <TextBox x:Name="TxtIp" Text="127.0.0.1"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock x:Name="LblPass" Text="{local:Tr top.password}" Style="{StaticResource Text.Label}"/>
+                                        <Grid>
+                                            <PasswordBox x:Name="PwdRoom" Padding="9,8,32,8"/>
+                                            <TextBox x:Name="TxtPassword" Visibility="Collapsed" Padding="9,8,32,8" TextChanged="TxtPassword_TextChanged"/>
+                                            <Button x:Name="BtnShowPassword" Content="&#xE7B3;" Style="{StaticResource Button.Icon}" Width="28" Height="28" Margin="0,0,4,0" HorizontalAlignment="Right" IsTabStop="False" ToolTip="{local:Tr password.show}" Click="BtnShowPassword_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button x:Name="BtnJoin" Content="{local:Tr top.join}" Style="{StaticResource Button.Primary}" Click="BtnJoin_Click" Padding="0,11" FontSize="14" Margin="0,22,0,0"/>
+                                <Button x:Name="BtnHost" Content="{local:Tr top.host}" Click="BtnHost_Click" Padding="0,11" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,0"/>
+
+                                <Canvas Height="0">
+                                    <TextBlock x:Name="LblLobbyStatus" Canvas.Top="3" Width="{Binding ActualWidth, ElementName=BtnHost}" MaxHeight="26" LineHeight="13" LineStackingStrategy="BlockLineHeight" Visibility="Collapsed" Foreground="{StaticResource Brush.AccentText}" FontSize="11.5" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                                </Canvas>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                        <Button MinWidth="140" x:Name="BtnSettings" Style="{StaticResource Button.Ghost}" Click="BtnSettings_Click" Padding="14,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="{StaticResource Font.Icon}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="{local:Tr top.settings}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button MinWidth="140" x:Name="BtnSafety" Content="{local:Tr safety.button}" Style="{StaticResource Button.Ghost}" Margin="4,0,0,0" Padding="14,8" Click="BtnSafety_Click"/>
+                        <Button MinWidth="140" x:Name="BtnSupport" Content="{local:Tr support.button}" Style="{StaticResource Button.Ghost}" Margin="4,0,0,0" Padding="14,8" Click="BtnSupport_Click"/>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <StackPanel Grid.RowSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Visibility="{Binding Visibility, ElementName=LobbyView}">
+                <Button x:Name="BtnUpdate" Style="{StaticResource Button.Ghost}" Foreground="{StaticResource Brush.AccentText}" FontSize="11" MinWidth="170" Padding="10,5" Margin="0,0,0,4" HorizontalAlignment="Right" Visibility="Collapsed" Click="BtnUpdate_Click"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsHitTestVisible="False">
+                    <TextBlock Text="{local:Tr credits.createdBy}" Foreground="{StaticResource Brush.TextFaint}" FontSize="10" Margin="0,0,3,0"/>
+                    <TextBlock Text="Gustavo Prada Hinkel" Foreground="{StaticResource Brush.TextFaint}" FontSize="10"/>
+                </StackPanel>
+                <TextBlock x:Name="LblAppVersion" Foreground="{StaticResource Brush.TextFaint}" FontSize="10" HorizontalAlignment="Right" Margin="0,2,0,0" IsHitTestVisible="False"/>
+            </StackPanel>
+
+            <Grid x:Name="RoomWorkspace" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="MembersColumn" Width="200"/>
+                    <ColumnDefinition Width="2.2*"/>
+                    <ColumnDefinition x:Name="ChatColumn" Width="1.35*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BtnShowMembers" Grid.Column="0" Content="&#xE76C;" Style="{StaticResource Button.Icon}" Background="{StaticResource Brush.Surface}" Width="26" Height="Auto" FontSize="11" Margin="0,0,8,0" ToolTip="{local:Tr members.show}" Visibility="Collapsed" Click="BtnToggleMembers_Click"/>
+
+                <Border x:Name="MembersPanel" Grid.Column="0" Style="{StaticResource Panel}" Padding="8,12" Margin="0,0,8,0">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="8,0,0,8">
+                            <Button x:Name="BtnHideMembers" DockPanel.Dock="Right" Content="&#xE76B;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="10" ToolTip="{local:Tr members.hide}" Click="BtnToggleMembers_Click"/>
+                            <TextBlock x:Name="LblMembersHeader" Text="{local:Tr members.header}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ListBox x:Name="LstMembers" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"
+                             LostFocus="LstMembers_LostFocus"
+                             SelectionChanged="LstMembers_SelectionChanged"
+                             ContextMenuOpening="LstMembers_ContextMenuOpening">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" FontFamily="{StaticResource Font.Icon}" FontSize="14" Width="18" TextAlignment="Right" Margin="6,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding VoiceTip, Mode=OneWay}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="&#xE992;"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Speaking}" Value="True">
+                                                            <Setter Property="Text" Value="&#xE995;"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.AccentText}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding MicOn}" Value="False">
+                                                            <Setter Property="Visibility" Value="Hidden"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                            <Setter Property="Text" Value="&#xE74F;"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.AccentHover}"/>
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Grid DockPanel.Dock="Right" Margin="6,0,0,0" Width="16" Height="16" Background="Transparent" ToolTip="{Binding ChatTip, Mode=OneWay}">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChatMuted}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <TextBlock Text="&#xE8BD;" FontFamily="{StaticResource Font.Icon}" FontSize="13" Foreground="{StaticResource Brush.AccentHover}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Line X1="2" Y1="2" X2="14" Y2="14" Stroke="{StaticResource Brush.AccentHover}" StrokeThickness="1.3"/>
+                                        </Grid>
+                                        <Grid DockPanel.Dock="Right" Margin="6,0,0,0" Width="16" Height="16" Background="Transparent" ToolTip="{Binding HiddenTip, Mode=OneWay}">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsStreamHidden}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <TextBlock Text="&#xED1A;" FontFamily="{StaticResource Font.Icon}" FontSize="13" Foreground="{StaticResource Brush.AccentHover}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <Grid DockPanel.Dock="Right" Margin="6,0,0,0" Width="16" Height="16" Background="Transparent" ToolTip="{Binding WatchingTip, Mode=OneWay}">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Watching}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <TextBlock Text="&#xE7B3;" FontFamily="{StaticResource Font.Icon}" FontSize="13" Foreground="{StaticResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Width="13" Height="11" Margin="0,0,8,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding LinkTip, Mode=OneWay}">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LinkLevel}" Value="0">
+                                                            <Setter Property="Visibility" Value="Hidden"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Border Width="3" Height="4" CornerRadius="1" VerticalAlignment="Bottom">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource Brush.StrokeStrong}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding LinkLevel}" Value="3"><Setter Property="Background" Value="{StaticResource Brush.TextMuted}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding LinkLevel}" Value="2"><Setter Property="Background" Value="#F59E0B"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding LinkLevel}" Value="1"><Setter Property="Background" Value="#EF4444"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                            <Border Width="3" Height="7" CornerRadius="1" Margin="2,0,0,0" VerticalAlignment="Bottom">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource Brush.StrokeStrong}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding LinkLevel}" Value="3"><Setter Property="Background" Value="{StaticResource Brush.TextMuted}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding LinkLevel}" Value="2"><Setter Property="Background" Value="#F59E0B"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                            <Border Width="3" Height="10" CornerRadius="1" Margin="2,0,0,0" VerticalAlignment="Bottom">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource Brush.StrokeStrong}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding LinkLevel}" Value="3"><Setter Property="Background" Value="{StaticResource Brush.TextMuted}"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Label, Mode=OneWay}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                            <ListBox.ContextMenu>
+                                <ContextMenu x:Name="MembersContextMenu" Closed="MembersContextMenu_Closed">
+                                    <MenuItem x:Name="MenuVolumeItem" StaysOpenOnClick="True">
+                                        <MenuItem.Template>
+                                            <ControlTemplate TargetType="MenuItem">
+                                                <Border Padding="11,8">
+                                                    <ContentPresenter ContentSource="Header"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </MenuItem.Template>
+                                        <MenuItem.Header>
+                                            <StackPanel>
+                                                <TextBlock x:Name="LblMemberVolume" Foreground="{StaticResource Brush.TextSecondary}" FontSize="11" Margin="0,0,0,4"/>
+                                                <Slider x:Name="SldMemberVolume" Width="160" Minimum="0" Maximum="2" Value="1" IsMoveToPointEnabled="True" ValueChanged="SldMemberVolume_ValueChanged"/>
+                                            </StackPanel>
+                                        </MenuItem.Header>
+                                    </MenuItem>
+                                    <MenuItem x:Name="MenuMuteItem" Header="{local:Tr members.mute}" Click="MenuMuteUser_Click"/>
+                                    <MenuItem x:Name="MenuMuteChatItem" Header="{local:Tr members.muteChat}" Click="MenuMuteChat_Click"/>
+                                    <MenuItem x:Name="MenuHideStreamItem" Click="MenuHideStream_Click" Visibility="Collapsed"/>
+                                    <Separator x:Name="MenuHostSeparator"/>
+                                    <MenuItem x:Name="MenuKickItem" Header="{local:Tr members.kick}" Click="MenuKickUser_Click"/>
+                                    <MenuItem x:Name="MenuBanItem" Header="{local:Tr members.ban}" Click="MenuBanUser_Click"/>
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <Border x:Name="StagePanel" Grid.Column="1" Style="{StaticResource Panel}" Background="#050507" Padding="6" Margin="0,0,8,0">
+                    <Grid>
+                        <StackPanel x:Name="EmptyStagePlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16">
+                            <Border Width="86" Height="86" CornerRadius="43" Background="{StaticResource Brush.Raised}" HorizontalAlignment="Center" Margin="0,0,0,16">
+                                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource Font.Icon}" FontSize="30" Foreground="{StaticResource Brush.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock x:Name="LblEmptyStageTitle" Text="{local:Tr stage.emptyTitle}" Foreground="{StaticResource Brush.TextSecondary}" FontFamily="{StaticResource Font.Display}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="LblEmptyStageSub" Text="{local:Tr stage.emptySubtitle}" Foreground="{StaticResource Brush.TextFaint}" FontSize="12" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <Grid x:Name="StageLayoutGrid">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="3*"/>
+                                <RowDefinition x:Name="ThumbnailsRow" Height="0"/>
+                            </Grid.RowDefinitions>
+
+                            <UniformGrid x:Name="GridScreens" Grid.Row="0"/>
+                            <UniformGrid x:Name="GridThumbnails" Grid.Row="1" Rows="1" Margin="0,6,0,0"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Button x:Name="BtnShowChat" Grid.Column="2" Style="{StaticResource Button.Icon}" Background="{StaticResource Brush.Surface}" Width="26" Height="Auto" Padding="0" FontSize="11" ToolTip="{local:Tr chat.show}" Visibility="Collapsed" Click="BtnToggleChat_Click">
+                    <Grid>
+                        <TextBlock Text="&#xE76B;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="UnreadBadge" Background="{StaticResource Brush.Accent}" CornerRadius="9" MinWidth="18" Height="18" Padding="2,0" Margin="0,44,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                            <TextBlock x:Name="LblUnread" FontFamily="{StaticResource Font.Text}" FontSize="9" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <Border x:Name="ChatPanel" Grid.Column="2" Style="{StaticResource Panel}"
+                        AllowDrop="True" DragEnter="ChatPanel_DragEnter" DragOver="ChatPanel_DragOver" DragLeave="ChatPanel_DragLeave" Drop="ChatPanel_Drop">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="22"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="BtnSearchChat" Content="&#xE721;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="13" ToolTip="{local:Tr chat.search}" Click="BtnSearchChat_Click" Margin="0,0,4,0"/>
+                                <Button x:Name="BtnClearChat" Content="&#xE74D;" Style="{StaticResource Button.Icon}" Width="28" Height="28" ToolTip="{local:Tr chat.clear}" Click="BtnClearChat_Click" Margin="0,0,4,0"/>
+                                <Border Background="{StaticResource Brush.Raised}" CornerRadius="9">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="A-" Style="{StaticResource Button.Ghost}" Width="26" Height="28" FontSize="11" Click="BtnFontDecrease_Click"/>
+                                        <Button x:Name="BtnZoomReset" Content="1.0x" Style="{StaticResource Button.Ghost}" Width="34" Height="28" FontSize="11" ToolTip="{local:Tr chat.zoomReset}" Click="BtnZoomReset_Click"/>
+                                        <Button Content="A+" Style="{StaticResource Button.Ghost}" Width="26" Height="28" FontSize="11" Click="BtnFontIncrease_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Button x:Name="BtnExpandChat" Content="&#xE740;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="11" Margin="4,0,0,0" ToolTip="{local:Tr chat.expand}" Click="BtnExpandChat_Click"/>
+                                <Button x:Name="BtnHideChat" Content="&#xE76C;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="10" ToolTip="{local:Tr chat.hide}" Visibility="Collapsed" Click="BtnToggleChat_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="LblChatHeader" Text="{local:Tr chat.header}" FontFamily="{StaticResource Font.Display}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,8,0"/>
+                        </DockPanel>
+
+                        <DockPanel Grid.Row="1">
+                            <DockPanel x:Name="SearchBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,8">
+                                <Button x:Name="BtnSearchClose" DockPanel.Dock="Right" Content="&#xE8BB;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="9" ToolTip="{local:Tr search.close}" Click="BtnSearchClose_Click"/>
+                                <Button x:Name="BtnSearchNewer" DockPanel.Dock="Right" Content="&#xE70D;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="10" ToolTip="{local:Tr search.newer}" Click="BtnSearchNewer_Click"/>
+                                <Button x:Name="BtnSearchOlder" DockPanel.Dock="Right" Content="&#xE70E;" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="10" ToolTip="{local:Tr search.older}" Click="BtnSearchOlder_Click"/>
+                                <TextBlock x:Name="LblSearchCount" DockPanel.Dock="Right" MinWidth="44" FontSize="11" Foreground="{StaticResource Brush.TextSecondary}" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBox x:Name="TxtSearch" FontSize="12" Padding="8,5" MaxLength="100" TextChanged="TxtSearch_TextChanged" PreviewKeyDown="TxtSearch_PreviewKeyDown"/>
+                            </DockPanel>
+                            <Border x:Name="PinBar" DockPanel.Dock="Top" Visibility="Collapsed" Background="{StaticResource Brush.AccentSoft}" CornerRadius="10" Padding="11,8" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblPins" Foreground="{StaticResource Brush.AccentText}" FontSize="11" FontWeight="SemiBold" Background="Transparent" MouseLeftButtonDown="LblPins_MouseDown"/>
+                                    <StackPanel x:Name="PanelPins"/>
+                                </StackPanel>
+                            </Border>
+                            <ScrollViewer x:Name="ScrollChat" VerticalScrollBarVisibility="Auto" ScrollChanged="ScrollChat_ScrollChanged" PreviewMouseWheel="ScrollChat_PreviewMouseWheel">
+                                <StackPanel x:Name="PanelMessages" Margin="0,0,4,0"/>
+                            </ScrollViewer>
+                        </DockPanel>
+
+                        <Button MinWidth="160" x:Name="BtnChatLatest" Grid.Row="1" Content="{local:Tr chat.latest}" Style="{StaticResource Button.Primary}" Click="BtnChatLatest_Click" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Bottom" Padding="14,6" Margin="0,0,0,4" FontSize="11"/>
+
+                        <DockPanel Grid.Row="2" Margin="4,2,4,0">
+                            <StackPanel x:Name="UploadStatus" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed" Background="Transparent" Margin="8,0,0,0">
+                                <TextBlock x:Name="LblUpload" FontSize="11" Foreground="{StaticResource Brush.TextSecondary}" MaxWidth="190" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <ProgressBar x:Name="UploadProgress" Width="56" Height="4" Maximum="100" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <ProgressBar.Template>
+                                        <ControlTemplate TargetType="ProgressBar">
+                                            <Grid>
+                                                <Border x:Name="PART_Track" CornerRadius="2" Background="{StaticResource Brush.StrokeStrong}"/>
+                                                <Border x:Name="PART_Indicator" CornerRadius="2" Background="{StaticResource Brush.AccentHover}" HorizontalAlignment="Left"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </ProgressBar.Template>
+                                </ProgressBar>
+                            </StackPanel>
+                            <Grid>
+                                <TextBlock x:Name="LblTyping" FontSize="11" FontStyle="Italic" Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <DockPanel x:Name="ComposeBar" Visibility="Collapsed">
+                                    <TextBlock x:Name="LblComposeIcon" DockPanel.Dock="Left" FontFamily="{StaticResource Font.Icon}" FontSize="11" Foreground="{StaticResource Brush.AccentText}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <Button x:Name="BtnCancelCompose" DockPanel.Dock="Right" Content="&#xE8BB;" Style="{StaticResource Button.Icon}" Width="20" Height="20" Padding="0" FontSize="8" Margin="4,0,0,0" ToolTip="{local:Tr chat.cancelCompose}" Click="BtnCancelCompose_Click"/>
+                                    <TextBlock x:Name="LblCompose" FontSize="11" Foreground="{StaticResource Brush.Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </Grid>
+                        </DockPanel>
+
+                        <Grid Grid.Row="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.ColumnSpan="5" CornerRadius="13" BorderThickness="1" Background="{StaticResource Brush.Field}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.StrokeStrong}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=TxtMessage}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+
+                            <Button x:Name="BtnImg" Grid.Column="0" Content="&#xE710;" Style="{StaticResource Button.Icon}" Width="34" Height="34" Margin="4" VerticalAlignment="Bottom" ToolTip="{local:Tr chat.attach}" Click="BtnSendImage_Click"/>
+                            <Grid Grid.Column="1" Margin="0,4" VerticalAlignment="Center">
+                                <TextBox x:Name="TxtMessage" PreviewKeyDown="TxtMessage_PreviewKeyDown" TextChanged="TxtMessage_TextChanged" Background="Transparent" BorderThickness="0" Padding="2,6" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="96" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center"/>
+                                <Canvas x:Name="EmojiLayer" IsHitTestVisible="False"/>
+                            </Grid>
+                            <Button x:Name="BtnEmoji" Grid.Column="2" Content="&#xE76E;" Style="{StaticResource Button.Icon}" Width="34" Height="34" Margin="2,4,0,4" VerticalAlignment="Bottom" ToolTip="{local:Tr chat.emoji}" Click="BtnEmoji_Click"/>
+                            <Button x:Name="BtnRecord" Grid.Column="3" Content="&#xE720;" Style="{StaticResource Button.Icon}" Width="34" Height="34" Margin="2,4" VerticalAlignment="Bottom" ToolTip="{local:Tr chat.record}" Click="BtnRecord_Click"/>
+                            <Button x:Name="BtnSend" Grid.Column="4" Content="&#xE724;" Style="{StaticResource Button.Icon}" Background="{StaticResource Brush.Accent}" Foreground="White" Width="34" Height="34" Margin="2,4,4,4" VerticalAlignment="Bottom" ToolTip="{local:Tr chat.send}" Click="BtnSend_Click"/>
+
+                            <Border x:Name="RecordingBar" Grid.ColumnSpan="5" Background="{StaticResource Brush.Field}" BorderBrush="{StaticResource Brush.Accent}" BorderThickness="1" CornerRadius="13" Padding="14,0,5,0" Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse x:Name="RecordingDot" Width="9" Height="9" Fill="#EF4444" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="LblRecordingTime" Grid.Column="1" Text="0:00" FontSize="12" VerticalAlignment="Center" Margin="8,0,10,0"/>
+                                    <ProgressBar x:Name="RecordingLevel" Grid.Column="2" Height="4" Maximum="1" VerticalAlignment="Center">
+                                        <ProgressBar.Template>
+                                            <ControlTemplate TargetType="ProgressBar">
+                                                <Grid>
+                                                    <Border x:Name="PART_Track" CornerRadius="2" Background="{StaticResource Brush.StrokeStrong}"/>
+                                                    <Border x:Name="PART_Indicator" CornerRadius="2" Background="{StaticResource Brush.AccentHover}" HorizontalAlignment="Left"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </ProgressBar.Template>
+                                    </ProgressBar>
+                                    <Button MinWidth="86" x:Name="BtnCancelRecording" Grid.Column="3" Content="{local:Tr chat.cancel}" Style="{StaticResource Button.Ghost}" Click="BtnCancelRecording_Click" Padding="10,7" Margin="8,4,4,4" FontSize="11"/>
+                                    <Button MinWidth="86" x:Name="BtnSendRecording" Grid.Column="4" Content="{local:Tr chat.send}" Style="{StaticResource Button.Primary}" Click="BtnSendRecording_Click" Padding="12,7" Margin="0,4" FontSize="11"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Border x:Name="ChatDropOverlay" Grid.RowSpan="4" Background="#F0111114" BorderBrush="{StaticResource Brush.AccentHover}" BorderThickness="2" CornerRadius="12" Visibility="Collapsed" IsHitTestVisible="False">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12">
+                                <TextBlock Text="&#xE898;" FontFamily="{StaticResource Font.Icon}" FontSize="30" Foreground="{StaticResource Brush.AccentText}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="LblDropTitle" Text="{local:Tr drop.title}" Foreground="{StaticResource Brush.AccentText}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                <TextBlock x:Name="LblDropSub" Text="{local:Tr drop.subtitle}" Foreground="{StaticResource Brush.TextSecondary}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border x:Name="RoomDock" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource Panel}" Padding="14,8" CornerRadius="18" Margin="0,8,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="RoomTopBar" Grid.Column="0" Visibility="Collapsed" VerticalAlignment="Center">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="2,0,0,4">
+                                <TextBlock x:Name="LblRoomIp" Text="{local:Tr top.hostIp}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11"/>
+                                <TextBlock x:Name="LblPttStatus" FontSize="11" FontWeight="SemiBold" MaxWidth="96" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis" Margin="10,0,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnRoomIp" MinWidth="112" Height="28" Padding="10,0" FontWeight="SemiBold" FontSize="12" Click="BtnRoomIp_Click">
+                                    <Grid>
+                                        <TextBlock x:Name="TxtRoomIp" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="LblRoomIpMask" Text="••••••••••" HorizontalAlignment="Center" Visibility="Hidden"/>
+                                        <TextBlock x:Name="LblRoomIpCopied" Text="{local:Tr address.copied}" HorizontalAlignment="Center" Visibility="Hidden"/>
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="BtnHideIp" Style="{StaticResource Button.Icon}" Width="28" Height="28" Margin="4,0,0,0" Click="BtnHideIp_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0">
+                        <ToggleButton MinWidth="84" x:Name="BtnMuteMic" Style="{StaticResource Dock.Mute}" Tag="&#xE720;" Content="{local:Tr audio.muteMic}" Checked="BtnMuteMic_Changed" Unchecked="BtnMuteMic_Changed"/>
+                        <ToggleButton MinWidth="84" x:Name="BtnMuteAudio" Style="{StaticResource Dock.Mute}" Tag="&#xE7F6;" Content="{local:Tr audio.muteAudio}" Checked="BtnMuteAudio_Changed" Unchecked="BtnMuteAudio_Changed"/>
+                        <ToggleButton MinWidth="84" x:Name="BtnShareScreen" Style="{StaticResource Dock.Toggle}" Tag="&#xE7F4;" Content="{local:Tr share.off}" Click="BtnShareScreen_Click"/>
+                        <ToggleButton MinWidth="84" x:Name="BtnTogglePreview" Style="{StaticResource Dock.Toggle}" Tag="&#xE890;" Content="{local:Tr preview.hide}" Checked="BtnTogglePreview_Changed" Unchecked="BtnTogglePreview_Changed"/>
+                        <Button MinWidth="112" x:Name="BtnStreamSettings" Style="{StaticResource Dock.Button}" Tag="&#xE9E9;" Content="{local:Tr share.settings}" Visibility="Collapsed" Click="BtnStreamSettings_Click"/>
+                        <Button MinWidth="84" x:Name="BtnDisconnect" Style="{StaticResource Dock.Button}" Tag="&#xE7E8;" Content="{local:Tr top.leave}" Background="{StaticResource Brush.AccentDeep}" Margin="8,0,3,0" IsEnabled="False" Click="BtnDisconnect_Click"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid VerticalAlignment="Center" Margin="0,0,8,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="72"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="22"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="LblVoiceVol" Text="{local:Tr audio.voice}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                            <Slider x:Name="SldVoiceVol" Grid.Column="1" Width="72" Minimum="0" Maximum="2" Value="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="SldVoiceVol_ValueChanged"/>
+                            <TextBlock x:Name="LblStreamVol" Grid.Row="1" Text="{local:Tr audio.stream}" ToolTip="{local:Tr audio.streamTip}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                            <Slider x:Name="SldStreamVol" Grid.Row="1" Grid.Column="1" ToolTip="{local:Tr audio.streamTip}" Width="72" Minimum="0" Maximum="2" Value="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="SldStreamVol_ValueChanged"/>
+                        </Grid>
+                        <Button x:Name="BtnRoomSettings" Content="&#xE713;" Style="{StaticResource Button.Icon}" Width="40" Height="40" FontSize="16" ToolTip="{local:Tr top.settings}" Click="BtnSettings_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="ImageLightboxOverlay" Grid.Row="1" Visibility="Collapsed">
+            <Rectangle Fill="#F2050507" MouseLeftButtonDown="ImageLightboxOverlay_MouseLeftButtonDown"/>
+
+            <Grid Margin="52,62,52,87" IsHitTestVisible="True">
+                <Image x:Name="ImgExpandedView" Stretch="Uniform" MouseLeftButtonDown="ImageLightboxOverlay_MouseLeftButtonDown"/>
+                <MediaElement x:Name="VidExpandedView" LoadedBehavior="Manual" UnloadedBehavior="Manual" Stretch="Uniform" ScrubbingEnabled="True" Visibility="Collapsed"
+                              MediaOpened="VidExpandedView_MediaOpened" MediaEnded="VidExpandedView_MediaEnded"/>
+            </Grid>
+
+            <Button MinWidth="96" x:Name="LblLightboxClose" Content="{local:Tr lightbox.close}" Click="BtnCloseLightbox_Click" Padding="14,8" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,20,0" FontWeight="SemiBold" FontSize="12"/>
+
+            <Border x:Name="LightboxVideoControls" Style="{StaticResource Panel}" Padding="10,8" CornerRadius="16" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,22" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnLightboxPlayPause" Content="&#xE769;" Style="{StaticResource Button.Icon}" Background="{StaticResource Brush.Accent}" Foreground="White" Width="34" Height="34" Margin="0,0,6,0" Click="BtnLightboxPlayPause_Click"/>
+                    <Button x:Name="BtnLightboxStop" Content="&#xE71A;" Style="{StaticResource Button.Icon}" Width="34" Height="34" Margin="0,0,10,0" Click="BtnLightboxStop_Click"/>
+
+                    <Slider x:Name="SldLightboxTimeline" Width="260" Minimum="0" Maximum="1" Value="0" IsMoveToPointEnabled="True" VerticalAlignment="Center" Margin="0,0,10,0"
+                            PreviewMouseLeftButtonDown="SldLightboxTimeline_PreviewMouseLeftButtonDown"
+                            ValueChanged="SldLightboxTimeline_ValueChanged"
+                            PreviewMouseLeftButtonUp="SldLightboxTimeline_PreviewMouseLeftButtonUp"/>
+                    <TextBlock x:Name="LblLightboxTime" Text="0:00" Foreground="{StaticResource Brush.TextSecondary}" FontSize="11" VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                    <Button x:Name="BtnLightboxMute" Content="&#xE767;" Style="{StaticResource Button.Icon}" Margin="0,0,6,0" Click="BtnLightboxMute_Click"/>
+                    <Slider x:Name="SldLightboxVolume" Width="85" Minimum="0" Maximum="1" Value="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="SldLightboxVolume_ValueChanged"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="SafetyOverlay" Grid.Row="1" Visibility="Collapsed">
+            <Rectangle Fill="#F5050507"/>
+            <Border Style="{StaticResource Dialog}" Width="500" MaxHeight="540" Padding="26" VerticalAlignment="Center">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+                        <Image Source="{StaticResource Image.Mark}" Width="28" Height="28" Margin="0,0,12,0"/>
+                        <TextBlock Text="{local:Tr safety.title}" FontFamily="{StaticResource Font.Display}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                        <Button MinWidth="130" Content="{local:Tr safety.terms}" Style="{StaticResource Button.Ghost}" Padding="16,9" Margin="0,0,8,0" Click="BtnSafetyTerms_Click"/>
+                        <Button MinWidth="130" x:Name="BtnSafetyOk" Content="{local:Tr safety.ok}" Style="{StaticResource Button.Primary}" Padding="24,9" Click="BtnSafetyOk_Click"/>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <TextBlock Text="{local:Tr safety.body}" Foreground="#D4D4D8" FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,0,8,0"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="UserSettingsOverlay" Grid.Row="1" Visibility="Collapsed">
+            <Rectangle Fill="{StaticResource Brush.Overlay}" MouseLeftButtonDown="UserSettingsBackground_MouseDown"/>
+
+            <Border Style="{StaticResource Dialog}" Width="740" Height="536" Padding="0" VerticalAlignment="Center">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="212"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Background="{StaticResource Brush.Window}" CornerRadius="17,0,0,17" Padding="12,20,12,14">
+                        <DockPanel>
+                            <TextBlock x:Name="LblSettingsHeader" DockPanel.Dock="Top" Text="{local:Tr settings.title}" FontFamily="{StaticResource Font.Display}" FontSize="17" FontWeight="Bold" Margin="10,0,0,16"/>
+                            <Button x:Name="BtnSupportSettings" DockPanel.Dock="Bottom" Content="{local:Tr support.button}" Style="{StaticResource Button.Ghost}" Padding="12,9" Click="BtnSupport_Click"/>
+                            <StackPanel>
+                                <RadioButton x:Name="NavProfile" GroupName="SettingsNav" Style="{StaticResource SettingsNav}" Tag="&#xE77B;" Content="{local:Tr settings.tab.profile}" Checked="SettingsNav_Checked"/>
+                                <RadioButton x:Name="NavAudio" GroupName="SettingsNav" Style="{StaticResource SettingsNav}" Tag="&#xE720;" Content="{local:Tr settings.tab.audio}" Checked="SettingsNav_Checked"/>
+                                <RadioButton x:Name="NavShortcuts" GroupName="SettingsNav" Style="{StaticResource SettingsNav}" Tag="&#xE765;" Content="{local:Tr settings.tab.shortcuts}" Checked="SettingsNav_Checked"/>
+                                <RadioButton x:Name="NavNotifications" GroupName="SettingsNav" Style="{StaticResource SettingsNav}" Tag="&#xEA8F;" Content="{local:Tr settings.tab.notifications}" Checked="SettingsNav_Checked"/>
+                                <RadioButton x:Name="NavAbout" GroupName="SettingsNav" Style="{StaticResource SettingsNav}" Tag="&#xE946;" Content="{local:Tr settings.tab.about}" Checked="SettingsNav_Checked"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Grid Grid.Column="1" Margin="22,18,18,18">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Margin="0,0,0,14">
+                            <TextBlock x:Name="LblSettingsTitle" FontFamily="{StaticResource Font.Display}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Button Content="&#xE8BB;" Style="{StaticResource Button.Icon}" FontSize="10" HorizontalAlignment="Right" Click="BtnCloseSettings_Click"/>
+                        </Grid>
+
+                        <ScrollViewer x:Name="ScrollSettings" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <Grid Margin="0,0,6,0">
+                                <StackPanel x:Name="PageProfile">
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse x:Name="ImgMyAvatar" Width="56" Height="56" Margin="0,0,16,0"/>
+                                        <Button x:Name="BtnChooseAvatar" Content="{local:Tr settings.avatarChoose}" Background="{StaticResource Brush.Hover}" MinWidth="150" Padding="14,7" Margin="0,0,8,0" VerticalAlignment="Center" Click="BtnChooseAvatar_Click"/>
+                                        <Button x:Name="BtnRemoveAvatar" Content="{local:Tr settings.avatarRemove}" Style="{StaticResource Button.Ghost}" MinWidth="150" Padding="14,7" VerticalAlignment="Center" Click="BtnRemoveAvatar_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblSettingsLanguage" Text="{local:Tr settings.language}" Style="{StaticResource Text.Section}" Margin="0,0,0,10"/>
+                                    <ComboBox x:Name="CmbLanguage" SelectionChanged="CmbLanguage_SelectionChanged" PreviewMouseWheel="AudioDevice_MouseWheel"/>
+                                </StackPanel>
+                            </Border>
+
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{local:Tr settings.app}" Style="{StaticResource Text.Section}" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="ChkMinimizeToTray" Content="{local:Tr settings.tray}" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="ChkCheckUpdates" Content="{local:Tr settings.updates}" Checked="ChkCheckUpdates_Changed" Unchecked="ChkCheckUpdates_Changed"/>
+                                    <TextBlock Text="{local:Tr settings.updatesNote}" TextWrapping="Wrap" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" Margin="46,4,0,0"/>
+                                    <CheckBox x:Name="ChkShareHistory" Margin="0,10,0,0" Checked="ChkShareHistory_Changed" Unchecked="ChkShareHistory_Changed">
+                                        <TextBlock Text="{local:Tr settings.shareHistory}" TextWrapping="Wrap"/>
+                                    </CheckBox>
+                                    <TextBlock Text="{local:Tr settings.shareHistoryTip}" TextWrapping="Wrap" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" Margin="46,4,0,0"/>
+                                    <CheckBox x:Name="ChkOverlay" Margin="0,10,0,0">
+                                        <TextBlock Text="{local:Tr settings.overlay}" TextWrapping="Wrap"/>
+                                    </CheckBox>
+                                    <TextBlock Text="{local:Tr settings.overlayNote}" TextWrapping="Wrap" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" Margin="46,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                                </StackPanel>
+                                <StackPanel x:Name="PageAudio" Visibility="Collapsed">
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblMic" Text="{local:Tr settings.microphone}" Style="{StaticResource Text.Label}"/>
+                                    <ComboBox x:Name="CmbInputDevice" Margin="0,0,0,12" SelectionChanged="AudioDevice_Changed" PreviewMouseWheel="AudioDevice_MouseWheel"/>
+                                    <CheckBox x:Name="ChkNoiseFilter" ToolTip="{local:Tr settings.noiseFilterTip}" Content="{local:Tr settings.noiseFilter}" Margin="0,0,0,10" Checked="ChkNoiseFilter_Changed" Unchecked="ChkNoiseFilter_Changed"/>
+                                    <CheckBox x:Name="ChkEcho" ToolTip="{local:Tr settings.echoTip}" Content="{local:Tr settings.echo}" Margin="0,0,0,14" Checked="ChkEcho_Changed" Unchecked="ChkEcho_Changed"/>
+                                    <TextBlock Text="{local:Tr settings.sensitivity}" Style="{StaticResource Text.Label}"/>
+                                    <Slider x:Name="SldMicThreshold" Minimum="0" Maximum="100" IsMoveToPointEnabled="True" ValueChanged="SldMicThreshold_ValueChanged"/>
+                                    <Border x:Name="MicMeterTrack" Height="4" CornerRadius="2" Margin="0,2,0,8" Background="{StaticResource Brush.StrokeStrong}">
+                                        <Border x:Name="MicMeterFill" HorizontalAlignment="Left" Width="0" CornerRadius="2"/>
+                                    </Border>
+                                    <TextBlock Text="{local:Tr settings.sensitivityNote}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                    <Button x:Name="BtnTestMic" MinWidth="180" HorizontalAlignment="Left" Background="{StaticResource Brush.Hover}" Padding="14,8" Margin="0,0,0,16" Click="BtnTestMic_Click"/>
+                                    <TextBlock x:Name="LblOut" Text="{local:Tr settings.output}" Style="{StaticResource Text.Label}"/>
+                                    <ComboBox x:Name="CmbOutputDevice" SelectionChanged="AudioDevice_Changed" PreviewMouseWheel="AudioDevice_MouseWheel"/>
+                                </StackPanel>
+                            </Border>
+                                </StackPanel>
+                                <StackPanel x:Name="PageShortcuts" Visibility="Collapsed">
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkPushToTalk" Content="{local:Tr settings.pushToTalk}" Margin="0,0,0,12" Checked="ChkPushToTalk_Changed" Unchecked="ChkPushToTalk_Changed"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="180"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Margin="0,0,0,6" Text="{local:Tr hotkey.talk}" Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <Button x:Name="BtnKeyTalk" Grid.Column="1" Background="{StaticResource Brush.Hover}" Padding="6,7" Margin="0,0,4,6" Click="BtnHotkey_Click"/>
+                                        <Button x:Name="BtnClearTalk" Grid.Column="2" Content="&#xE8BB;" Style="{StaticResource Button.Icon}" FontSize="9" ToolTip="{local:Tr hotkey.clear}" Margin="0,0,0,6" Click="BtnClearHotkey_Click"/>
+                                        <TextBlock Grid.Row="1" Margin="0,0,0,6" Text="{local:Tr hotkey.muteMic}" Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <Button x:Name="BtnKeyMic" Grid.Row="1" Grid.Column="1" Background="{StaticResource Brush.Hover}" Padding="6,7" Margin="0,0,4,6" Click="BtnHotkey_Click"/>
+                                        <Button x:Name="BtnClearMic" Grid.Row="1" Grid.Column="2" Content="&#xE8BB;" Style="{StaticResource Button.Icon}" FontSize="9" ToolTip="{local:Tr hotkey.clear}" Margin="0,0,0,6" Click="BtnClearHotkey_Click"/>
+                                        <TextBlock Grid.Row="2" Text="{local:Tr hotkey.muteAudio}" Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <Button x:Name="BtnKeyAudio" Grid.Row="2" Grid.Column="1" Background="{StaticResource Brush.Hover}" Padding="6,7" Margin="0,0,4,0" Click="BtnHotkey_Click"/>
+                                        <Button x:Name="BtnClearAudio" Grid.Row="2" Grid.Column="2" Content="&#xE8BB;" Style="{StaticResource Button.Icon}" FontSize="9" ToolTip="{local:Tr hotkey.clear}" Click="BtnClearHotkey_Click"/>
+                                    </Grid>
+                                    <TextBlock Text="{local:Tr hotkey.hint}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                                </StackPanel>
+                                <StackPanel x:Name="PageNotifications" Visibility="Collapsed">
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblSettingsNotifications" Text="{local:Tr settings.notifications}" Style="{StaticResource Text.Section}" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="ChkNotifyMessages" Content="{local:Tr settings.notifyMessages}" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="ChkNotifyStreams" Content="{local:Tr settings.notifyStreams}" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="ChkFlashTaskbar" Content="{local:Tr settings.flashTaskbar}"/>
+                                </StackPanel>
+                            </Border>
+
+                                    <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock x:Name="LblSettingsSounds" Text="{local:Tr settings.sounds}" Style="{StaticResource Text.Section}" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="ChkSoundMessages" Content="{local:Tr settings.soundMessages}" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="ChkSoundMembers" Content="{local:Tr settings.soundMembers}" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="ChkSoundFocused" Content="{local:Tr settings.soundFocused}" Margin="0,0,0,14"/>
+                                    <DockPanel>
+                                        <TextBlock x:Name="LblNotifyVol" DockPanel.Dock="Left" Text="{local:Tr settings.volume}" Foreground="{StaticResource Brush.TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <Button x:Name="BtnTestNotification" DockPanel.Dock="Right" Content="{local:Tr settings.test}" Background="{StaticResource Brush.Hover}" MinWidth="100" Padding="14,7" Margin="12,0,0,0" Click="BtnTestNotification_Click"/>
+                                        <Slider x:Name="SldNotifyVol" Minimum="0" Maximum="1" Value="0.6" IsMoveToPointEnabled="True" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <StackPanel x:Name="PanelCredits" Grid.Row="1" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Image Source="{StaticResource Image.Wordmark}" Width="160" HorizontalAlignment="Center" AutomationProperties.Name="Cindra"/>
+                        <TextBlock x:Name="LblCreditsBy" Text="{local:Tr credits.createdBy}" Foreground="{StaticResource Brush.TextSecondary}" FontSize="12" HorizontalAlignment="Center" Margin="0,22,0,4"/>
+                        <TextBlock Text="Gustavo Prada Hinkel" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="MrGukel  •  SyntheticOnyx" Foreground="{StaticResource Brush.AccentText}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                        <Rectangle Height="1" Fill="{StaticResource Brush.StrokeStrong}" Margin="30,22,30,14"/>
+                        <TextBlock x:Name="LblCreditsThirdParty" Text="{local:Tr credits.thirdParty}" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <Button x:Name="BtnCloseSettings" Grid.Row="2" Content="{local:Tr settings.close}" Style="{StaticResource Button.Primary}" MinWidth="130" Padding="0,9" Margin="0,14,0,0" HorizontalAlignment="Right" Click="BtnCloseSettings_Click"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="StreamSettingsOverlay" Grid.Row="1" Visibility="Collapsed">
+            <Rectangle Fill="{StaticResource Brush.Overlay}" MouseLeftButtonDown="BtnCancelStreamModal_Click"/>
+
+            <Border Style="{StaticResource Dialog}" Width="780" MaxHeight="720" VerticalAlignment="Stretch">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
+                        <TextBlock x:Name="LblModalStreamTitle" Text="{local:Tr stream.title}" FontFamily="{StaticResource Font.Display}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button Content="&#xE8BB;" Style="{StaticResource Button.Icon}" FontSize="10" HorizontalAlignment="Right" Click="BtnCancelStreamModal_Click"/>
+                    </Grid>
+
+                    <TextBlock x:Name="LblModalSourceType" Grid.Row="1" Text="{local:Tr stream.sourceHeader}" Style="{StaticResource Text.Section}" Margin="0,0,0,8"/>
+                    <Border Grid.Row="2" Background="{StaticResource Brush.Raised}" CornerRadius="11" Padding="3" Margin="0,0,0,10">
+                        <UniformGrid Columns="3">
+                            <RadioButton x:Name="TabSourceScreen" Content="{local:Tr stream.screen}" Style="{StaticResource SourceTab}" IsChecked="True" Checked="StreamSourceTab_Changed"/>
+                            <RadioButton x:Name="TabSourceWindow" Content="{local:Tr stream.window}" Style="{StaticResource SourceTab}" Margin="3,0" Checked="StreamSourceTab_Changed"/>
+                            <RadioButton x:Name="TabSourceApp" Content="{local:Tr stream.app}" Style="{StaticResource SourceTab}" Checked="StreamSourceTab_Changed"/>
+                        </UniformGrid>
+                    </Border>
+
+                    <Border Grid.Row="3" Background="{StaticResource Brush.Field}" CornerRadius="12" Padding="4" Margin="0,0,0,16">
+                        <Grid>
+                            <ListBox x:Name="LstCaptureSources" Background="Transparent" BorderThickness="0"
+                                     ItemContainerStyle="{StaticResource SourceCard}" ItemTemplate="{StaticResource SourceCardContent}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
+                            <TextBlock x:Name="LblNoFullscreen" Text="{local:Tr stream.noFullscreen}" Visibility="Collapsed" IsHitTestVisible="False"
+                                       Foreground="{StaticResource Brush.TextSecondary}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <Grid Grid.Row="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="LblModalQuality" Text="{local:Tr stream.quality}" Style="{StaticResource Text.Section}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="CmbModalResolution" SelectedIndex="2" Margin="0,0,0,16">
+                                <ComboBoxItem Content="480p (60 FPS)"/>
+                                <ComboBoxItem Content="720p (30 FPS)"/>
+                                <ComboBoxItem Content="720p (60 FPS)"/>
+                                <ComboBoxItem Content="900p (30 FPS)"/>
+                                <ComboBoxItem Content="900p (60 FPS)"/>
+                                <ComboBoxItem Content="1080p (30 FPS)"/>
+                                <ComboBoxItem Content="1080p (60 FPS)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="LblModalUpload" Text="{local:Tr stream.upload}" Style="{StaticResource Text.Section}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="CmbModalUpload" SelectedIndex="1" Margin="0,0,0,16">
+                                <ComboBoxItem Content="3 Mbps" Tag="3"/>
+                                <ComboBoxItem Content="6 Mbps" Tag="6"/>
+                                <ComboBoxItem Content="10 Mbps" Tag="10"/>
+                                <ComboBoxItem Content="20 Mbps" Tag="20"/>
+                                <ComboBoxItem Content="50 Mbps" Tag="50"/>
+                                <ComboBoxItem x:Name="ItemUploadUnlimited" Content="{local:Tr stream.noLimit}" Tag="0"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox x:Name="ChkStreamAudio" Grid.Row="5" Content="{local:Tr stream.shareSound}" IsChecked="True" Margin="0,0,0,18"/>
+
+                    <Grid Grid.Row="6">
+                        <Button MinWidth="120" x:Name="BtnRefreshSources" Content="{local:Tr stream.refresh}" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Padding="12,9" FontSize="12" Click="BtnRefreshSources_Click"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button MinWidth="110" x:Name="BtnCancelStreamModal" Content="{local:Tr stream.cancel}" Padding="12,9" Margin="0,0,8,0" Click="BtnCancelStreamModal_Click"/>
+                            <Button MinWidth="170" x:Name="BtnConfirmStreamModal" Content="Go Live" Style="{StaticResource Button.Primary}" Padding="12,9" Click="BtnConfirmStreamModal_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
