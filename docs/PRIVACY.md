@@ -24,6 +24,7 @@ The traffic between each computer and the room is encrypted, and the room passwo
 - When a link appears in the chat, the program contacts that website to build a preview, including the address of the preview picture, which may be on another server. Those websites learn your IP address.
 - When you paste the address of a GIF, the program downloads the image from that website.
 - When the program opens, it asks GitHub whether a newer version exists. GitHub learns your IP address; nothing about you or your rooms is sent. You can turn this off in Settings, under Profile.
+- If you choose to update from inside the program, it downloads the new version from GitHub.
 
 Otherwise the program only communicates with the room.
 

@@ -18,10 +18,12 @@ namespace Cindra.Core
         public bool MicMuted { get; set; }
         public bool OutputMuted { get; set; }
         public bool HideAddress { get; set; }
+        public bool StreamerMode { get; set; }
         public bool PushToTalk { get; set; }
         public Hotkey? TalkKey { get; set; }
         public Hotkey? MuteMicKey { get; set; }
         public Hotkey? MuteAudioKey { get; set; }
+        public Hotkey? PauseStreamKey { get; set; }
         public double ChatFontSize { get; set; } = 13.0;
         public int ResolutionIndex { get; set; } = 2;
         public int UploadLimitMbps { get; set; } = 10;
@@ -45,6 +47,7 @@ namespace Cindra.Core
         public bool SpeakerOverlay { get; set; }
         public int[]? WindowBounds { get; set; }
         public bool WindowMaximized { get; set; }
+        public List<string> EmojiHistory { get; set; } = new();
 
         private static readonly string ConfigDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Cindra");

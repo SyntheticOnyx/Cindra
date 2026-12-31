@@ -29,7 +29,10 @@ namespace Cindra.Core
         private (string Title, string Text) _next;
         private long _lastTick = long.MinValue / 2;
         private readonly DispatcherTimer _wait = new();
+        private const int IncomingSoundGapMs = 1500;
+
         private SoundPlayer? _player;
+        private long _lastIncoming = long.MinValue / 2;
         private readonly Dictionary<(NotificationSound, int), byte[]> _waves = new();
 
         public event Action? Clicked;
@@ -144,6 +147,14 @@ namespace Cindra.Core
                 uCount = uint.MaxValue
             };
             FlashWindowEx(ref info);
+        }
+
+        public void PlayIncoming(NotificationSound sound, double volume)
+        {
+            long now = Environment.TickCount64;
+            if (now - _lastIncoming < IncomingSoundGapMs) return;
+            _lastIncoming = now;
+            Play(sound, volume);
         }
 
         public void Play(NotificationSound sound, double volume)

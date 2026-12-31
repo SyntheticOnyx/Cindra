@@ -1,6 +1,9 @@
 ﻿using static Cindra.Core.Localizer;
 using Cindra.Core;
+using System.Globalization;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
 
 namespace Cindra
 {
@@ -14,8 +17,23 @@ namespace Cindra
             SaveCurrentConfig();
         }
 
+        private static void SetTextLanguage(Window window)
+        {
+            try
+            {
+                var culture = CultureInfo.GetCultureInfo(Localizer.Current.Code);
+                CultureInfo.DefaultThreadCurrentUICulture = culture;
+                CultureInfo.CurrentUICulture = culture;
+                window.Language = XmlLanguage.GetLanguage(Localizer.Current.Code);
+            }
+            catch (ArgumentException) { }
+        }
+
         private void ApplyLanguage()
         {
+            foreach (Window window in Application.Current.Windows) SetTextLanguage(window);
+            SetTextLanguage(this);
+            FitDockLater();
             UpdateShareButtonText();
             UpdatePreviewButtonText();
             RefreshHotkeyButtons();
@@ -62,6 +80,8 @@ namespace Cindra
             ["Invalid room password."] = "error.password",
             ["This room has no password. Leave the password field empty."] = "error.noPassword",
             ["Room is full."] = "error.full",
+            ["The host locked the room."] = "notice.roomLocked",
+            ["The host unlocked the room."] = "notice.roomUnlocked",
             ["This room uses a different version of Cindra. Some features may not work."] = "notice.roomVersion",
             ["Could not open the microphone. Others cannot hear you."] = "notice.noMicrophone",
             ["Could not open the audio output. You cannot hear the room."] = "notice.noOutput"

@@ -13,7 +13,6 @@ namespace Cindra
 {
     public partial class MainWindow
     {
-        private string? _lobbyNotice;
         private string? _removalNotice;
         private bool _connecting;
 
@@ -29,7 +28,24 @@ namespace Cindra
 
             if (inRoom && !wasInRoom) ScrollChat.ScrollToEnd();
             if (inRoom) SetPasswordVisible(false);
+            UpdateLockButton();
             UpdateLobbyTexts();
+        }
+
+        private void BtnLockRoom_Click(object sender, RoutedEventArgs e)
+        {
+            _server?.SetLocked(!_server.Locked);
+            UpdateLockButton();
+        }
+
+        private void UpdateLockButton()
+        {
+            bool locked = _server?.Locked == true;
+            BtnLockRoom.Visibility = _server != null ? Visibility.Visible : Visibility.Collapsed;
+            BtnLockRoom.Content = locked ? "\uE72E" : "\uE785";
+            BtnLockRoom.SetBinding(ToolTipProperty, Localizer.BindingFor(locked ? "room.unlock" : "room.lock"));
+            if (locked) BtnLockRoom.SetResourceReference(ForegroundProperty, "Brush.AccentText");
+            else BtnLockRoom.ClearValue(ForegroundProperty);
         }
 
         private void BtnShowPassword_Click(object sender, RoutedEventArgs e)
@@ -62,22 +78,13 @@ namespace Cindra
             BtnShowPassword.SetBinding(ToolTipProperty, Localizer.BindingFor(visible ? "password.hide" : "password.show"));
         }
 
-        private void SetLobbyNotice(string? rawEnglishText)
-        {
-            _lobbyNotice = rawEnglishText;
-            UpdateLobbyTexts();
-        }
-
         private void UpdateLobbyTexts()
         {
-            string status = _connecting ? T("lobby.connecting")
-                : _lobbyNotice != null ? TranslateNetworkText(_lobbyNotice) : "";
-            LblLobbyStatus.Text = status;
-            LblLobbyStatus.Visibility = status.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            ShowNotice();
 
             var address = LobbyView.Visibility == Visibility.Visible ? LocalAddresses.Get().FirstOrDefault() : null;
             _lobbyAddress = address?.Address;
-            LblLobbyAddress.Text = address != null ? T("lobby.yourAddress", $"{address.Address} ({address.Adapter})") : "";
+            LblLobbyAddress.Text = address != null ? T("lobby.yourAddress", $"{(AddressHidden ? AddressMask : address.Address)} ({address.Adapter})") : "";
             LobbyAddressPanel.Visibility = address != null ? Visibility.Visible : Visibility.Collapsed;
             UpdateAddressView();
         }
@@ -95,13 +102,6 @@ namespace Cindra
             _config.SafetyNoticeAccepted = true;
             _config.Save();
             ShowSafetyNotice(false);
-        }
-
-        private void BtnSafetyTerms_Click(object sender, RoutedEventArgs e)
-        {
-            var path = Path.Combine(AppContext.BaseDirectory, "TERMS.md");
-            try { Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = false }); }
-            catch (Exception ex) { Trace.TraceWarning($"[Safety] Could not open the terms: {ex.Message}"); }
         }
 
         private void Lobby_KeyDown(object sender, KeyEventArgs e)

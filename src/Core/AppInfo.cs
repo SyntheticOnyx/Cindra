@@ -4,7 +4,7 @@ namespace Cindra.Core
 {
     public static class AppInfo
     {
-        public const string SupportUrl = "https://discord.com/";
+        public const string SupportUrl = "https://github.com/SyntheticOnyx/Cindra/blob/main/docs/TROUBLESHOOTING.md";
         public const string ReleasesUrl = "https://github.com/SyntheticOnyx/Cindra/releases";
         public const string LatestReleaseUrl = "https://api.github.com/repos/SyntheticOnyx/Cindra/releases/latest";
         public const byte ProtocolVersion = 6;

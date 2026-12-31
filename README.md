@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/logo.png" alt="Cindra" width="420"/>
+  <img src="docs/images/banner.png" alt="Cindra" width="900"/>
 </p>
 
 <p align="center">
@@ -46,22 +46,25 @@ Cindra is a lightweight, open-source alternative to Discord and Google Meet for 
 - **480p to 1080p** at 30 or 60 FPS, in H.264
 - Upload limit with automatic quality adjustment and recovery of lost packets
 - Optional **computer sound** in stereo, limited to the chosen window or application when possible
+- **Pause** the stream with a button or a shortcut: viewers see a pause screen and hear no computer sound
 - **Picture-in-picture**, several streams at once, and you can see who is watching yours
 
 ### 💬 Chat
 
 - Text, images, GIFs, videos, files and **voice messages** (up to 5 minutes)
 - **Reply**, **react**, **edit** and **delete**
-- More than 1,100 **color emojis** in eight categories
+- More than 1,100 **color emojis** in eight categories, with your most used ones on top; an emoji sent on its own shows larger
 - Up to 10 pinned messages, search (**Ctrl+F**), link previews, drag and drop, typing indicator
+- **@mentions** with name suggestions, a highlight and a notification
 - Optional recent history for people who join later (off by default)
 
 ### 🛡️ Room control and comfort
 
-- The host can kick or ban; anyone can mute another person's voice or chat on their own side
+- The host can kick, ban or **lock the room**; anyone can mute another person's voice or chat on their own side
+- **Streamer mode** keeps addresses hidden and removes names and messages from Windows notifications
 - Ping indicator and automatic reconnection
 - Profile pictures, desktop notifications, sounds and system tray support
-- **English** and **Portuguese (Brazil)**; more languages can be added with a single JSON file
+- Available in **English**, **Deutsch**, **Español**, **Français**, **Italiano**, **Português (Brasil)**, **Русский**, **한국어**, **日本語** and **简体中文**; more languages can be added with a single JSON file
 - Your name, devices, shortcuts and preferences are remembered
 
 ---
@@ -91,6 +94,8 @@ Cindra is a lightweight, open-source alternative to Discord and Google Meet for 
 2. Extract it and run `Cindra.exe`, keeping the `Languages` folder next to it. No .NET installation is needed.
 3. **Host:** type your name, optionally a password, and click **Create Room**. Send your address to your friends.
 4. **Guests:** type your name, the host's address and the password, and click **Join Room**.
+
+To update, click **Update to version ...** in the lobby when it appears, or download the new zip.
 
 **Requirements:** Windows 10 (version 2004 or later) or Windows 11, 64-bit.
 

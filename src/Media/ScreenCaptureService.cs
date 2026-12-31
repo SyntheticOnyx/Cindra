@@ -45,6 +45,12 @@ namespace Cindra.Media
         public StreamRateController Rate { get; } = new();
 
         public bool IsCapturing { get; private set; }
+
+        private volatile bool _paused;
+        private IntPtr _pauseCard;
+        private (int Width, int Height) _pauseCardSize;
+
+        public bool Paused { get => _paused; set => _paused = value; }
         public int TargetWidth { get; set; } = 1280;
         public int TargetHeight { get; set; } = 720;
         public long JpegQuality { get; set; } = 45L;
@@ -301,6 +307,7 @@ namespace Cindra.Media
                 finally
                 {
                     encoder.Dispose();
+                    ReleasePauseCard();
                     SetBackgroundThrottling(allowed: true);
                     if (!token.IsCancellationRequested)
                     {
@@ -638,7 +645,7 @@ namespace Cindra.Media
                     localPreviewBuffer = new byte[bytesNeeded];
 
                 Marshal.Copy(scaledPtr, localPreviewBuffer, 0, bytesNeeded);
-                OnRawFrameReady.Invoke(localPreviewBuffer, curW, curH);
+                Preview(localPreviewBuffer, curW, curH);
             }
 
             Submit(encoder, scaledPtr, curW, curH, FrameTime);
@@ -646,8 +653,43 @@ namespace Cindra.Media
 
         private void Submit(IScreenEncoder encoder, IntPtr pixels, int width, int height, int? captureTime = null)
         {
-            if (OnPacketReadyFast != null)
-                encoder.Submit(pixels, width, height, JpegQuality, TargetFps, captureTime);
+            if (OnPacketReadyFast == null) return;
+            if (_paused) pixels = PauseCard(width, height);
+            encoder.Submit(pixels, width, height, JpegQuality, TargetFps, captureTime);
+        }
+
+        private void Preview(byte[] buffer, int width, int height)
+        {
+            if (_paused) Marshal.Copy(PauseCard(width, height), buffer, 0, width * height * 4);
+            OnRawFrameReady?.Invoke(buffer, width, height);
+        }
+
+        private IntPtr PauseCard(int width, int height)
+        {
+            if (_pauseCardSize == (width, height)) return _pauseCard;
+
+            var pixels = new int[width * height];
+            Array.Fill(pixels, unchecked((int)0xFF111114));
+            int barHeight = height / 5, barWidth = Math.Max(1, barHeight / 3), gap = barWidth;
+            int left = (width - barWidth * 2 - gap) / 2, top = (height - barHeight) / 2;
+            for (int y = top; y < top + barHeight; y++)
+            {
+                pixels.AsSpan(y * width + left, barWidth).Fill(unchecked((int)0xFFA1A1AA));
+                pixels.AsSpan(y * width + left + barWidth + gap, barWidth).Fill(unchecked((int)0xFFA1A1AA));
+            }
+
+            ReleasePauseCard();
+            _pauseCard = Marshal.AllocHGlobal(pixels.Length * 4);
+            Marshal.Copy(pixels, 0, _pauseCard, pixels.Length);
+            _pauseCardSize = (width, height);
+            return _pauseCard;
+        }
+
+        private void ReleasePauseCard()
+        {
+            if (_pauseCard != IntPtr.Zero) Marshal.FreeHGlobal(_pauseCard);
+            _pauseCard = IntPtr.Zero;
+            _pauseCardSize = default;
         }
 
         private static void CaptureSingleFrameViaPrintWindow(IntPtr hWnd, IntPtr dstScaledPtr, int dstW, int dstH)
@@ -758,7 +800,7 @@ namespace Cindra.Media
                         try { Marshal.Copy(bd.Scan0, localPreviewBuffer, 0, bytesNeeded); }
                         finally { scaledBmp.UnlockBits(bd); }
 
-                        OnRawFrameReady.Invoke(localPreviewBuffer, curW, curH);
+                        Preview(localPreviewBuffer, curW, curH);
                     }
 
                     var pixels = scaledBmp.LockBits(new Rectangle(0, 0, curW, curH), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb);
@@ -931,7 +973,7 @@ namespace Cindra.Media
                                 localPreviewBuffer = new byte[bytesNeeded];
 
                             Marshal.Copy(scaledPtr, localPreviewBuffer, 0, bytesNeeded);
-                            OnRawFrameReady.Invoke(localPreviewBuffer, curW, curH);
+                            Preview(localPreviewBuffer, curW, curH);
                         }
 
                         if (hasPixels) Submit(encoder, scaledPtr, curW, curH, FrameTime);

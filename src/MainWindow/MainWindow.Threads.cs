@@ -211,6 +211,7 @@ namespace Cindra
         {
             var client = _client;
             if (client == null || !CanAct(entry)) return;
+            if (forceOn) RememberEmojis(emoji);
             await client.ReactAsync(entry.Message!.Id, emoji, forceOn);
         }
 

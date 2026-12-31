@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using static Cindra.Core.Localizer;
 
@@ -9,11 +10,16 @@ namespace Cindra
 {
     public partial class MainWindow
     {
+        private const string AddressMask = "••••••••••";
+        private static readonly Regex AnyAddress = new(@"\d{1,3}(\.\d{1,3}){3}");
+
         private string? _lobbyAddress;
         private string? _otherAddresses;
         private DispatcherTimer? _copiedTimer;
         private bool _roomAddressCopied;
         private bool _lobbyAddressCopied;
+
+        private bool AddressHidden => _config.HideAddress || _config.StreamerMode;
 
         private void BtnRoomIp_Click(object sender, RoutedEventArgs e)
         {
@@ -29,8 +35,27 @@ namespace Cindra
         {
             _config.HideAddress = !_config.HideAddress;
             _config.Save();
-            UpdateAddressView();
+            UpdateLobbyTexts();
             RefreshSystemNotices();
+        }
+
+        private void TxtIp_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (PwdIp != null && PwdIp.Password != TxtIp.Text) PwdIp.Password = TxtIp.Text;
+        }
+
+        private void PwdIp_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (TxtIp.Text != PwdIp.Password) TxtIp.Text = PwdIp.Password;
+        }
+
+        private string MaskAddresses(string text)
+        {
+            if (!AddressHidden) return text;
+
+            string typed = TxtIp.Text.Trim();
+            if (typed.Length > 3) text = text.Replace(typed, AddressMask, StringComparison.OrdinalIgnoreCase);
+            return AnyAddress.Replace(text, AddressMask);
         }
 
         private static bool TryCopy(string text)
@@ -68,13 +93,22 @@ namespace Cindra
 
         private void UpdateAddressView()
         {
-            bool hidden = _config.HideAddress;
+            bool hidden = AddressHidden;
             TxtRoomIp.Visibility = !hidden && !_roomAddressCopied ? Visibility.Visible : Visibility.Hidden;
             LblRoomIpMask.Visibility = hidden && !_roomAddressCopied ? Visibility.Visible : Visibility.Hidden;
             LblRoomIpCopied.Visibility = _roomAddressCopied ? Visibility.Visible : Visibility.Hidden;
 
             BtnHideIp.Content = hidden ? "\uE7B3" : "\uED1A";
-            BtnHideIp.ToolTip = T(hidden ? "address.show" : "address.hide");
+            BtnHideIp.ToolTip = T(_config.StreamerMode ? "address.streamer" : hidden ? "address.show" : "address.hide");
+            BtnHideIp.IsEnabled = BtnHideLobbyIp.IsEnabled = !_config.StreamerMode;
+            ToolTipService.SetShowOnDisabled(BtnHideIp, true);
+            ToolTipService.SetShowOnDisabled(BtnHideLobbyIp, true);
+            BtnHideLobbyIp.Content = BtnHideIp.Content;
+            BtnHideLobbyIp.ToolTip = BtnHideIp.ToolTip;
+            TxtIp.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
+            PwdIp.Visibility = hidden ? Visibility.Visible : Visibility.Collapsed;
+            PwdIp.IsEnabled = TxtIp.IsEnabled;
+            if (PwdIp.Password != TxtIp.Text) PwdIp.Password = TxtIp.Text;
             BtnRoomIp.ToolTip = T("address.copy") + (!hidden && _otherAddresses != null ? "\n" + T("address.others", _otherAddresses) : "");
 
             BtnCopyAddress.Content = _lobbyAddressCopied ? "\uE73E" : "\uE8C8";
@@ -84,8 +118,8 @@ namespace Cindra
         private string SystemNoticeText(string raw)
         {
             string text = TranslateNetworkText(raw);
-            return _config.HideAddress && raw.StartsWith(HostedPrefix)
-                ? Regex.Replace(text, @"\d{1,3}(\.\d{1,3}){3}", "••••••••••")
+            return AddressHidden && raw.StartsWith(HostedPrefix)
+                ? AnyAddress.Replace(text, AddressMask)
                 : text;
         }
 

@@ -36,6 +36,7 @@ namespace Cindra.Network
             public byte[] Token = Array.Empty<byte>();
             public Guid Author = Guid.NewGuid();
             public bool Returning;
+            public bool Removed;
             public long HeardAt;
         }
 
@@ -68,6 +69,23 @@ namespace Cindra.Network
         private static readonly TimeSpan PasswordLockout = TimeSpan.FromMinutes(1);
         private readonly Dictionary<IPAddress, int> _pendingAuth = new();
         private readonly Dictionary<IPAddress, (int Count, DateTime Last)> _passwordFailures = new();
+
+        private const string RoomLockedReply = "The host locked the room.";
+        private const string RoomUnlockedNotice = "The host unlocked the room.";
+        private volatile bool _locked;
+
+        public bool Locked => _locked;
+
+        public void SetLocked(bool locked)
+        {
+            lock (_broadcastOrderLock)
+            {
+                if (_locked == locked) return;
+                _locked = locked;
+                if (IsRunning && _cts is { } running)
+                    _ = BroadcastTcpAsync(PacketType.SystemNotice, Encoding.UTF8.GetBytes(locked ? RoomLockedReply : RoomUnlockedNotice), running.Token);
+            }
+        }
 
         private const int MaxRelayedKeys = 5000;
         private readonly HashSet<string> _relayedKeys = new();
@@ -230,6 +248,12 @@ namespace Cindra.Network
                     Name = username, Ip = clientIp, WriteLock = writeLock, Stream = stream,
                     Datagrams = keys.ServerDatagrams(), HeardAt = long.MaxValue
                 };
+                bool isHostEntering = IPAddress.IsLoopback(remoteAddress) && !_clientAddresses.ContainsKey(HostClientId);
+                if (_locked && !isHostEntering && !IsMemberComingBack(resume))
+                {
+                    await BinaryProtocol.SendTcpAsync(stream, PacketType.AuthFailure, Encoding.UTF8.GetBytes(RoomLockedReply), ct);
+                    return;
+                }
                 if (!TryRegisterClient(client, remoteAddress, member, resume, ct, out bool resumed))
                 {
                     await BinaryProtocol.SendTcpAsync(stream, PacketType.AuthFailure, Encoding.UTF8.GetBytes("Room is full."), ct);
@@ -319,6 +343,7 @@ namespace Cindra.Network
 
                             string action = type == PacketType.BanUser ? "banned" : "kicked";
                             await BroadcastTcpAsync(PacketType.SystemNotice, Encoding.UTF8.GetBytes($"{targetEntry.Value.Name} was {action} by Host."), ct);
+                            targetEntry.Value.Removed = true;
                             await Task.WhenAny(SayGoodbyeAsync(targetEntry.Key, targetEntry.Value), Task.Delay(BroadcastWaitLimit, ct));
                             targetEntry.Key.Close();
                         }
@@ -389,6 +414,7 @@ namespace Cindra.Network
 
         private void RememberSession(Member member)
         {
+            if (member.Removed) return;
             string token = Convert.ToHexString(member.Token);
             lock (_formerAuthors)
             {
@@ -521,6 +547,13 @@ namespace Cindra.Network
                 else if (!_avatars.Remove(id)) return Task.CompletedTask;
                 return BroadcastTcpAsync(PacketType.Avatar, packet, ct, except: sender);
             }
+        }
+
+        private bool IsMemberComingBack(byte[]? resume)
+        {
+            if (resume == null) return false;
+            if (_clients.Values.Any(m => m.Token.Length > 0 && CryptographicOperations.FixedTimeEquals(m.Token, resume))) return true;
+            lock (_formerAuthors) return _formerAuthors.ContainsKey(Convert.ToHexString(resume));
         }
 
         private bool TryReserveAuth(IPAddress address)
@@ -752,6 +785,7 @@ namespace Cindra.Network
                 _udpEndpoints.Clear();
                 _udpCiphers.Clear();
                 _bannedIps.Clear();
+                _locked = false;
                 _hiddenStreams.Clear();
             }
             lock (_broadcastOrderLock)

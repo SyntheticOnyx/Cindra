@@ -61,6 +61,31 @@ namespace Cindra
             };
 
             base.OnStartup(e);
+
+            if (Updater.IsApplyRequest(e.Args, out string program, out int runningProcess))
+            {
+                FinishUpdate(program, runningProcess);
+                return;
+            }
+
+            MainWindow = new Cindra.MainWindow();
+            MainWindow.Show();
+        }
+
+        private void FinishUpdate(string program, int runningProcess)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            string? failure = Updater.Apply(AppContext.BaseDirectory, program, runningProcess);
+            if (failure != null)
+            {
+                Cindra.Core.Localizer.Current.Load(Path.Combine(AppContext.BaseDirectory, "Languages"));
+                Cindra.Core.Localizer.Current.Use(AppConfig.Load().Language);
+                AppDialog.Show(null, DialogKind.Error, Cindra.Core.Localizer.T("update.failed", failure));
+            }
+
+            try { Process.Start(new ProcessStartInfo(program) { UseShellExecute = false }); }
+            catch (Exception ex) { LogCrash(ex); }
+            Shutdown();
         }
     }
 

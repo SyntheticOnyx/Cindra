@@ -2,6 +2,7 @@
 using Cindra.Media;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Windows;
@@ -17,7 +18,15 @@ namespace Cindra
         private const double EmojiScale = 1.25;
         private const double EmojiCell = 32;
         private const int EmojiColumns = 8;
+        private const int EmojiRows = 6;
+        private const int EmojiHistoryLimit = 200;
+        private const double LoneEmojiScale = 3;
+        private const string LoneEmojiMark = "lone-emoji";
 
+        private static readonly string[] StarterEmojis = { "👍", "❤\uFE0F", "😂", "😮", "😢", "🎉", "🔥", "👀" };
+
+        private UniformGrid? _emojiFrequent;
+        private TextBlock? _emojiFrequentLabel;
         private readonly List<Button> _emojiTabs = new();
         private readonly Dictionary<int, UniformGrid> _emojiPages = new();
         private ScrollViewer? _emojiScroll;
@@ -42,6 +51,7 @@ namespace Cindra
             for (int i = 0; i < _emojiTabs.Count; i++)
                 _emojiTabs[i].ToolTip = Localizer.T(EmojiCatalog.Categories[i].NameKey);
             ShowEmojiCategory(_emojiCategory);
+            ShowFrequentEmojis();
             _emojiPicked = picked;
             _emojiPopup.PlacementTarget = target;
             _emojiPopup.Placement = placement;
@@ -68,14 +78,32 @@ namespace Cindra
             _emojiScroll = new ScrollViewer
             {
                 Width = EmojiCell * EmojiColumns + 10,
-                Height = EmojiCell * 7,
+                Height = EmojiCell * EmojiRows,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
                 Focusable = false
             };
 
+            _emojiFrequentLabel = new TextBlock
+            {
+                FontFamily = (FontFamily)FindResource("Font.Text"),
+                FontSize = 11,
+                Foreground = Paint("Brush.TextMuted"),
+                Margin = new Thickness(6, 1, 0, 2)
+            };
+            _emojiFrequent = new UniformGrid
+            {
+                Rows = 1,
+                Columns = EmojiColumns,
+                Width = EmojiCell * EmojiColumns,
+                HorizontalAlignment = HorizontalAlignment.Left
+            };
+
             var panel = new StackPanel();
+            panel.Children.Add(_emojiFrequentLabel);
+            panel.Children.Add(_emojiFrequent);
+            panel.Children.Add(EmojiSeparator());
             panel.Children.Add(tabs);
-            panel.Children.Add(new Border { Height = 1, Background = Paint("Brush.StrokeStrong"), Margin = new Thickness(0, 4, 0, 4) });
+            panel.Children.Add(EmojiSeparator());
             panel.Children.Add(_emojiScroll);
 
             return new Popup
@@ -115,16 +143,62 @@ namespace Cindra
             var page = new UniformGrid { Columns = EmojiColumns, VerticalAlignment = VerticalAlignment.Top };
 
             foreach (var emoji in drawable.Count > 0 ? drawable : category.Emojis)
-            {
-                var button = EmojiButton(emoji, 20);
-                button.Click += (_, _) =>
-                {
-                    CloseEmojiPicker();
-                    _emojiPicked?.Invoke(emoji);
-                };
-                page.Children.Add(button);
-            }
+                page.Children.Add(PickButton(emoji));
             return page;
+        }
+
+        private Button PickButton(string emoji)
+        {
+            var button = EmojiButton(emoji, 20);
+            button.Click += (_, _) =>
+            {
+                CloseEmojiPicker();
+                _emojiPicked?.Invoke(emoji);
+            };
+            return button;
+        }
+
+        private static Border EmojiSeparator() =>
+            new() { Height = 1, Background = Paint("Brush.StrokeStrong"), Margin = new Thickness(0, 4, 0, 4) };
+
+        private void ShowFrequentEmojis()
+        {
+            _emojiFrequentLabel!.Text = Localizer.T("emoji.frequent");
+            _emojiFrequent!.Children.Clear();
+            foreach (var emoji in FrequentEmojis())
+                _emojiFrequent.Children.Add(PickButton(emoji));
+        }
+
+        private IEnumerable<string> FrequentEmojis() => _config.EmojiHistory
+            .Select((emoji, index) => (Emoji: emoji, Index: index))
+            .GroupBy(use => use.Emoji)
+            .OrderByDescending(uses => uses.Count())
+            .ThenByDescending(uses => uses.Last().Index)
+            .Select(uses => uses.Key)
+            .Where(emoji => ColorEmoji.Get(emoji) != null)
+            .Concat(StarterEmojis)
+            .Distinct()
+            .Take(EmojiColumns);
+
+        private void RememberEmojis(string text)
+        {
+            var used = FindColorEmojis(text)
+                .Select(found => EmojiCatalog.Present(text.Substring(found.Index, found.Length).TrimEnd('\uFE0F')))
+                .Distinct()
+                .ToList();
+            if (used.Count == 0) return;
+
+            var history = _config.EmojiHistory;
+            history.AddRange(used);
+            if (history.Count > EmojiHistoryLimit) history.RemoveRange(0, history.Count - EmojiHistoryLimit);
+            _config.Save();
+        }
+
+        private static bool IsLoneEmoji(string text)
+        {
+            if (text.Length == 0 || StringInfo.GetNextTextElementLength(text) != text.Length) return false;
+            int first = Rune.GetRuneAt(text, 0).Value;
+            return first is >= 0x1F300 and <= 0x1FAFF || FindColorEmojis(text).Any();
         }
 
         private Button EmojiButton(string emoji, double size) => new()
@@ -198,8 +272,10 @@ namespace Cindra
 
         private void ResizeChatText(TextBlock block)
         {
-            block.FontSize = _currentChatFontSize;
-            double size = _currentChatFontSize * EmojiScale;
+            bool lone = block.Uid == LoneEmojiMark;
+            bool drawn = block.Inlines.OfType<InlineUIContainer>().Any();
+            block.FontSize = _currentChatFontSize * (lone && !drawn ? LoneEmojiScale : 1);
+            double size = _currentChatFontSize * (lone ? LoneEmojiScale : EmojiScale);
             foreach (var container in block.Inlines.OfType<InlineUIContainer>())
                 if (container.Child is Image image) image.Width = image.Height = size;
         }

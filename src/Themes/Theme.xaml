@@ -216,6 +216,9 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Accent}"/>
                         </Trigger>
+                        <Trigger Property="Uid" Value="Compact">
+                            <Setter TargetName="Caption" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Shade" Property="Opacity" Value="0.07"/>
                         </Trigger>
@@ -237,7 +240,7 @@
                                 <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Font.Icon}" FontSize="17" VerticalAlignment="Center"/>
                                 <Line x:Name="Slash" X1="1" Y1="1" X2="17" Y2="17" Width="18" Height="18" Stroke="{StaticResource Brush.AccentText}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
                             </Grid>
-                            <ContentPresenter HorizontalAlignment="Center" Margin="0,2,0,0" TextElement.FontSize="10.5"/>
+                            <ContentPresenter x:Name="Caption" HorizontalAlignment="Center" Margin="0,2,0,0" TextElement.FontSize="10.5"/>
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -245,6 +248,9 @@
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.AccentDeep}"/>
                             <Setter TargetName="Slash" Property="Visibility" Value="Visible"/>
                             <Setter Property="Foreground" Value="{StaticResource Brush.AccentText}"/>
+                        </Trigger>
+                        <Trigger Property="Uid" Value="Compact">
+                            <Setter TargetName="Caption" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Shade" Property="Opacity" Value="0.07"/>
@@ -270,10 +276,13 @@
                         <Border x:Name="Shade" Background="#FFFFFF" CornerRadius="12" Opacity="0"/>
                         <StackPanel Margin="8,0" VerticalAlignment="Center">
                             <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Font.Icon}" FontSize="17" HorizontalAlignment="Center" Height="20" Padding="0,2,0,0"/>
-                            <ContentPresenter HorizontalAlignment="Center" Margin="0,2,0,0" TextElement.FontSize="10.5"/>
+                            <ContentPresenter x:Name="Caption" HorizontalAlignment="Center" Margin="0,2,0,0" TextElement.FontSize="10.5"/>
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Uid" Value="Compact">
+                            <Setter TargetName="Caption" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Shade" Property="Opacity" Value="0.07"/>
                         </Trigger>

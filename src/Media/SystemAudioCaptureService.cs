@@ -19,6 +19,8 @@ namespace Cindra.Media
         public volatile bool IsCapturing;
         public volatile float Gain = 1f;
         public byte SenderId { get; set; } = 1;
+        private volatile bool _muted;
+        public bool Muted { get => _muted; set => _muted = value; }
         public string LastStatus { get; private set; } = "Idle";
 
         public event Action<byte[]>? OnStreamAudioPacketReady;
@@ -280,7 +282,7 @@ namespace Cindra.Media
             BitConverter.GetBytes(_sequence++).CopyTo(packet, 2);
             BitConverter.GetBytes(LocalOrigin).CopyTo(packet, 4);
             frame.CopyTo(packet, HeaderSize);
-            OnStreamAudioPacketReady?.Invoke(packet);
+            if (!_muted) OnStreamAudioPacketReady?.Invoke(packet);
         }
 
         private static IAudioClient? ActivateProcessLoopbackClient(uint processId, bool excludeProcess)

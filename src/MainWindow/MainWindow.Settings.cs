@@ -39,6 +39,7 @@ namespace Cindra
             ChkSoundFocused.IsChecked = _config.SoundWhenFocused;
             SldNotifyVol.Value = _config.NotificationVolume;
             ChkPushToTalk.IsChecked = _config.PushToTalk;
+            ChkStreamerMode.IsChecked = _config.StreamerMode;
             ChkMinimizeToTray.IsChecked = _config.MinimizeToTray;
             ChkCheckUpdates.IsChecked = _config.CheckForUpdates;
             ChkShareHistory.IsChecked = _config.ShareHistory;
@@ -58,6 +59,7 @@ namespace Cindra
             _config.SoundWhenFocused = ChkSoundFocused.IsChecked == true;
             _config.NotificationVolume = SldNotifyVol.Value;
             _config.PushToTalk = ChkPushToTalk.IsChecked == true;
+            _config.StreamerMode = ChkStreamerMode.IsChecked == true;
             _config.MinimizeToTray = ChkMinimizeToTray.IsChecked == true;
             _config.CheckForUpdates = ChkCheckUpdates.IsChecked == true;
             _config.ShareHistory = ChkShareHistory.IsChecked == true;
@@ -67,6 +69,23 @@ namespace Cindra
 
         private void ChkShareHistory_Changed(object sender, RoutedEventArgs e) =>
             _server?.SetShareHistory(ChkShareHistory.IsChecked == true);
+
+        private void ChkStreamerMode_Changed(object sender, RoutedEventArgs e)
+        {
+            bool on = ChkStreamerMode.IsChecked == true;
+            if (_config.StreamerMode == on) return;
+            _config.StreamerMode = on;
+            _config.Save();
+            _notifier?.Clear();
+            UpdateLobbyTexts();
+            RefreshSystemNotices();
+        }
+
+        private void ShowNotification(string title, string text, string privateText)
+        {
+            if (_config.StreamerMode) _notifier?.Show("Cindra", privateText);
+            else _notifier?.Show(title, text);
+        }
 
         private void BtnSettings_Click(object sender, RoutedEventArgs e)
         {
@@ -120,12 +139,15 @@ namespace Cindra
         private void NotifyChatMessage(ChatMessage message)
         {
             bool inFocus = AppInFocus;
-            if (ChkSoundMessages.IsChecked == true && (!inFocus || ChkSoundFocused.IsChecked == true))
-                _notifier?.Play(NotificationSound.Message, SldNotifyVol.Value);
+            bool mentioned = MentionsMe(message);
+            if (ChkSoundMessages.IsChecked == true && (mentioned || !inFocus || ChkSoundFocused.IsChecked == true))
+                _notifier?.PlayIncoming(NotificationSound.Message, SldNotifyVol.Value);
             if (inFocus) return;
 
             if (ChkFlashTaskbar.IsChecked == true) _notifier?.Flash();
-            if (ChkNotifyMessages.IsChecked == true) _notifier?.Show(message.Sender, DescribeMessage(message));
+            if (ChkNotifyMessages.IsChecked != true) return;
+            if (mentioned) ShowNotification(T("notify.mention", message.Sender), DescribeMessage(message), T("notify.privateMention"));
+            else ShowNotification(message.Sender, DescribeMessage(message), T("notify.private"));
         }
 
         private string DescribeMessage(ChatMessage message)
@@ -145,15 +167,15 @@ namespace Cindra
             if (_client != null && notice.StartsWith(_client.Username + " ")) return;
 
             if (ChkSoundMembers.IsChecked == true && (!AppInFocus || ChkSoundFocused.IsChecked == true))
-                _notifier?.Play(joined ? NotificationSound.Join : NotificationSound.Leave, SldNotifyVol.Value);
+                _notifier?.PlayIncoming(joined ? NotificationSound.Join : NotificationSound.Leave, SldNotifyVol.Value);
         }
 
         private void NotifyStreamStarted(byte senderId)
         {
             if (AppInFocus || ChkNotifyStreams.IsChecked != true) return;
             string name = GetUserDisplayName(senderId);
-            _notifier?.Play(NotificationSound.Stream, SldNotifyVol.Value);
-            _notifier?.Show("Cindra", T("notify.streamStarted", name));
+            _notifier?.PlayIncoming(NotificationSound.Stream, SldNotifyVol.Value);
+            ShowNotification("Cindra", T("notify.streamStarted", name), T("notify.privateStream"));
         }
     }
 }

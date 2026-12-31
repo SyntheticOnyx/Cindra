@@ -12,6 +12,7 @@ namespace Cindra.Media
     {
         private const int WsChild = 0x40000000, WsVisible = 0x10000000, WsClipSiblings = 0x04000000, SsBlackRect = 0x04;
         private const int FormatBgra = 87, UsageRenderTarget = 0x20, SwapFlipDiscard = 4, DriverHardware = 1, SdkVersion = 7;
+        private const int WmPaint = 0x000F, WmEraseBackground = 0x0014;
 
         private readonly object _gate = new();
         private IntPtr _window;
@@ -20,14 +21,16 @@ namespace Cindra.Media
         private volatile bool _active;
         private (byte[] Pixels, int Width, int Height, int Time) _last;
         private double _aspect;
+        private readonly int _backdrop;
 
         public FrameQueue Queue { get; }
 
         public event Action? Failed;
 
-        public VideoSurface(FrameQueue queue, int width, int height)
+        public VideoSurface(FrameQueue queue, int width, int height, Color backdrop)
         {
             Queue = queue;
+            _backdrop = backdrop.R | backdrop.G << 8 | backdrop.B << 16;
             _aspect = (double)width / height;
             HorizontalAlignment = HorizontalAlignment.Center;
             VerticalAlignment = VerticalAlignment.Center;
@@ -75,6 +78,32 @@ namespace Cindra.Media
             _thread = new Thread(PresentLoop) { IsBackground = true, Name = "VideoSurface", Priority = ThreadPriority.AboveNormal };
             _thread.Start();
             return new HandleRef(this, _window);
+        }
+
+        protected override IntPtr WndProc(IntPtr window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (message == WmEraseBackground)
+            {
+                FillBackdrop(window, wParam);
+                handled = true;
+                return 1;
+            }
+            if (message == WmPaint)
+            {
+                FillBackdrop(window, BeginPaint(window, out var paint));
+                EndPaint(window, ref paint);
+                handled = true;
+                return IntPtr.Zero;
+            }
+            return base.WndProc(window, message, wParam, lParam, ref handled);
+        }
+
+        private void FillBackdrop(IntPtr window, IntPtr deviceContext)
+        {
+            if (!GetClientRect(window, out var area)) return;
+            var brush = CreateSolidBrush(_backdrop);
+            FillRect(deviceContext, ref area, brush);
+            DeleteObject(brush);
         }
 
         protected override void DestroyWindowCore(HandleRef hwnd)
@@ -189,6 +218,40 @@ namespace Cindra.Media
             public IntPtr Window;
             public int Windowed, SwapEffect, Flags;
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativeRect
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct PaintData
+        {
+            public IntPtr DeviceContext;
+            public int Erase;
+            public NativeRect Area;
+            public int Restore, IncrementalUpdate;
+            public fixed byte Reserved[32];
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr BeginPaint(IntPtr window, out PaintData paint);
+
+        [DllImport("user32.dll")]
+        private static extern bool EndPaint(IntPtr window, ref PaintData paint);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(IntPtr window, out NativeRect area);
+
+        [DllImport("user32.dll")]
+        private static extern int FillRect(IntPtr deviceContext, ref NativeRect area, IntPtr brush);
+
+        [DllImport("gdi32.dll")]
+        private static extern IntPtr CreateSolidBrush(int color);
+
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteObject(IntPtr handle);
 
         [DllImport("d3d11.dll")]
         private static extern int D3D11CreateDeviceAndSwapChain(IntPtr adapter, int driverType, IntPtr software, uint flags,

@@ -1,7 +1,11 @@
 ﻿using Cindra.Core;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Threading;
 
 namespace Cindra
 {
@@ -10,6 +14,45 @@ namespace Cindra
         private bool _chatHidden;
         private bool _membersHidden;
         private bool _chatExpanded;
+
+        private bool _fittingDock;
+
+        private void RoomDock_SizeChanged(object sender, SizeChangedEventArgs e) => FitDockLater();
+
+        private void FitDockLater() => Dispatcher.BeginInvoke(FitDock, DispatcherPriority.Loaded);
+
+        private void FitDock()
+        {
+            if (_fittingDock || RoomDock.ActualWidth <= 0) return;
+            _fittingDock = true;
+
+            var buttons = new (ButtonBase Button, double Width, int Level)[]
+            {
+                (BtnTogglePreview, 84, 1), (BtnStreamSettings, 112, 1), (BtnPauseStream, 84, 2), (BtnShareScreen, 84, 2),
+                (BtnMuteMic, 84, 2), (BtnMuteAudio, 84, 2), (BtnDisconnect, 84, 2)
+            };
+
+            for (int level = 0; level <= 2; level++)
+            {
+                foreach (var (button, width, from) in buttons) SetCompact(button, level >= from, width);
+                RoomDock.UpdateLayout();
+
+                double needed = DockButtons.Margin.Left + DockButtons.Margin.Right
+                    + DockButtons.Children.OfType<FrameworkElement>().Sum(child => child.DesiredSize.Width);
+                double room = ((Grid)DockButtons.Parent).ColumnDefinitions[1].ActualWidth + 0.5;
+                if (needed <= room) break;
+            }
+
+            _fittingDock = false;
+        }
+
+        private void SetCompact(ButtonBase button, bool compact, double width)
+        {
+            button.Uid = compact ? "Compact" : string.Empty;
+            button.MinWidth = compact ? 48 : width;
+            if (compact) button.SetBinding(ToolTipProperty, new Binding(nameof(ContentControl.Content)) { Source = button });
+            else button.ClearValue(ToolTipProperty);
+        }
 
         private void BtnExpandChat_Click(object sender, RoutedEventArgs e)
         {

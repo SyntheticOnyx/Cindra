@@ -12,6 +12,21 @@ namespace Cindra
         {
             bool active = BtnShareScreen.IsChecked == true;
             BtnShareScreen.Content = T(active ? "share.on" : "share.off");
+            BtnPauseStream.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            if (!active) SetStreamPaused(false);
+            else BtnPauseStream.Content = T(_screenCapture.Paused ? "share.resume" : "share.pause");
+            FitDockLater();
+        }
+
+        private void BtnPauseStream_Click(object sender, RoutedEventArgs e) => SetStreamPaused(BtnPauseStream.IsChecked == true);
+
+        private void SetStreamPaused(bool paused)
+        {
+            _screenCapture.Paused = paused;
+            _systemAudioCapture.Muted = paused;
+            _screenCapture.Rate.RequestRefresh();
+            BtnPauseStream.IsChecked = paused;
+            BtnPauseStream.Content = T(paused ? "share.resume" : "share.pause");
         }
 
         private async void BtnShareScreen_Click(object sender, RoutedEventArgs e)

@@ -6,7 +6,7 @@ Click a problem to open it. When Cindra shows an error message, read it first: i
 <summary><b>I cannot join the room</b></summary>
 
 - Make sure the host has clicked **Create Room** and still has Cindra open.
-- Type only the address, without a port, such as `26.6.173.178`.
+- Type only the address, without a port, such as `26.1.2.3`.
 - If you are not on the same local network, both of you need the same virtual network (Radmin VPN, Hamachi, ZeroTier or Tailscale), turned on and connected. The host must send you the address of that network.
 - The host must allow Cindra in the Windows Firewall, on **TCP 5500** and **UDP 5501**. An antivirus with its own firewall may need the same permission.
 - If the room has a password, type it exactly. After too many wrong attempts, wait a minute.

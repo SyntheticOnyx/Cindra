@@ -29,6 +29,8 @@ namespace Cindra
             _chatHeaders.Clear();
             _chatAvatars.Clear();
             _systemNotices.Clear();
+            _seenNames.Clear();
+            CloseMentionSuggestions();
             ResetHistory();
 
             CloseVideoPlayers();
@@ -56,11 +58,14 @@ namespace Cindra
             }
             string text = TxtMessage.Text.Trim();
             TxtMessage.Clear();
+            RememberEmojis(text);
             await _client.SendTextAsync(text, TakeReply());
         }
 
         private async void TxtMessage_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (HandleMentionKey(e)) return;
+
             if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
             {
                 e.Handled = true;
@@ -162,14 +167,13 @@ namespace Cindra
             }
             else if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
             {
-                _ = Task.Run(async () =>
-                {
-                    foreach (var file in files)
-                    {
-                        await SendMediaFileAsync(file);
-                    }
-                });
+                _ = SendDroppedFilesAsync(files);
             }
+        }
+
+        private async Task SendDroppedFilesAsync(string[] files)
+        {
+            foreach (var file in files) await SendMediaFileAsync(file);
         }
 
         private async Task SendMediaFileAsync(string filePath)
@@ -185,7 +189,7 @@ namespace Cindra
                 int maxMb = Math.Clamp(_config.MaxFileSizeMb, 100, 500);
                 if (info.Length > maxMb * 1024L * 1024L)
                 {
-                    Dispatcher.Invoke(() => ShowError(T("error.fileTooLarge", maxMb)));
+                    ShowError(T("error.fileTooLarge", maxMb));
                     return;
                 }
 
@@ -204,7 +208,7 @@ namespace Cindra
             }
             catch (Exception ex)
             {
-                Dispatcher.Invoke(() => ShowError(T("error.send", DescribeFileError(ex))));
+                ShowError(T("error.send", DescribeFileError(ex)));
             }
         }
 
@@ -563,18 +567,23 @@ namespace Cindra
                 if (url != null && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
                 {
                     int idx = msg.Text.IndexOf(url, StringComparison.Ordinal);
-                    if (idx > 0) AddEmojiText(bodyBlock.Inlines, msg.Text[..idx], _currentChatFontSize);
+                    if (idx > 0) AddMessageText(bodyBlock.Inlines, msg.Text[..idx], _currentChatFontSize);
 
                     var link = new Hyperlink(new Run(url)) { NavigateUri = uri, Foreground = Paint("Brush.AccentText") };
                     link.RequestNavigate += (_, navArgs) => OpenLink(navArgs.Uri.AbsoluteUri);
                     bodyBlock.Inlines.Add(link);
 
                     if (idx + url.Length < msg.Text.Length)
-                        AddEmojiText(bodyBlock.Inlines, msg.Text[(idx + url.Length)..], _currentChatFontSize);
+                        AddMessageText(bodyBlock.Inlines, msg.Text[(idx + url.Length)..], _currentChatFontSize);
                 }
                 else
                 {
-                    AddEmojiText(bodyBlock.Inlines, msg.Text, _currentChatFontSize);
+                    AddMessageText(bodyBlock.Inlines, msg.Text, _currentChatFontSize);
+                    if (IsLoneEmoji(msg.Text.Trim()))
+                    {
+                        bodyBlock.Uid = LoneEmojiMark;
+                        ResizeChatText(bodyBlock);
+                    }
                 }
 
                 _chatTextBlocks.Add(bodyBlock);
@@ -612,6 +621,11 @@ namespace Cindra
                 HorizontalAlignment = isMine ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                 Child = bubbleStack
             };
+            if (!isMine && !msg.Deleted && MentionsMe(msg))
+            {
+                bubble.BorderBrush = Paint("Brush.AccentText");
+                bubble.BorderThickness = new Thickness(1);
+            }
 
             if (!msg.Deleted)
             {

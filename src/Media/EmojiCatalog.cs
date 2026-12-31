@@ -81,7 +81,7 @@ namespace Cindra.Media
         private static EmojiCategory Category(string nameKey, string icon, string emojis) =>
             new(nameKey, Present(icon), emojis.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Present).ToArray());
 
-        private static string Present(string emoji)
+        public static string Present(string emoji)
         {
             var rune = Rune.GetRuneAt(emoji, 0);
             return rune.Value < 0x1F300 && !ColorByDefault.Contains(rune.Value) ? emoji + "\uFE0F" : emoji;

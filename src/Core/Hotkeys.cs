@@ -80,13 +80,14 @@ namespace Cindra.Core
             public bool Down;
         }
 
-        private volatile Hotkey? _talk, _muteMic, _muteAudio;
+        private volatile Hotkey? _talk, _muteMic, _muteAudio, _pauseStream;
         private volatile bool _paused, _disposed;
         private readonly Thread _thread;
 
         public Hotkey? Talk { get => _talk; set => _talk = value; }
         public Hotkey? MuteMic { get => _muteMic; set => _muteMic = value; }
         public Hotkey? MuteAudio { get => _muteAudio; set => _muteAudio = value; }
+        public Hotkey? PauseStream { get => _pauseStream; set => _pauseStream = value; }
         public bool Paused { get => _paused; set => _paused = value; }
 
         public Func<int, bool> IsKeyDown { get; set; } = key => (GetAsyncKeyState(key) & 0x8000) != 0;
@@ -94,6 +95,7 @@ namespace Cindra.Core
         public event Action<bool>? TalkChanged;
         public event Action<Hotkey>? MuteMicPressed;
         public event Action<Hotkey>? MuteAudioPressed;
+        public event Action<Hotkey>? PauseStreamPressed;
 
         public HotkeyMonitor()
         {
@@ -106,6 +108,7 @@ namespace Cindra.Core
             var talk = new Watch();
             var mic = new Watch();
             var audio = new Watch();
+            var pause = new Watch();
             bool talking = false;
 
             while (!_disposed)
@@ -119,6 +122,7 @@ namespace Cindra.Core
 
                     Check(mic, _paused ? null : _muteMic, MuteMicPressed);
                     Check(audio, _paused ? null : _muteAudio, MuteAudioPressed);
+                    Check(pause, _paused ? null : _pauseStream, PauseStreamPressed);
                 }
                 catch (Exception ex)
                 {

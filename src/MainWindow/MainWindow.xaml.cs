@@ -98,12 +98,18 @@ namespace Cindra
         private bool _hideLocalPreview;
         private bool _nativeVideoFailed;
 
+        static MainWindow()
+        {
+            EventManager.RegisterClassHandler(typeof(Window), LoadedEvent, new RoutedEventHandler((sender, _) => SetTextLanguage((Window)sender)));
+        }
+
         public MainWindow()
         {
             _config = AppConfig.Load();
             Localizer.Current.Load(Path.Combine(AppContext.BaseDirectory, "Languages"));
             Localizer.Current.Use(_config.Language);
             InitializeComponent();
+            SetTextLanguage(this);
             LblAppVersion.Text = $"MrGukel • SyntheticOnyx  ·  v{AppInfo.Version}";
             CmbLanguage.ItemsSource = Localizer.Current.Languages;
             LoadDevicesAndMonitors();
@@ -124,6 +130,7 @@ namespace Cindra
             StreamSettingsOverlay.IsVisibleChanged += (_, _) => UpdateVideoSurfaces();
             UserSettingsOverlay.IsVisibleChanged += (_, _) => UpdateVideoSurfaces();
             Loaded += async (_, _) => await CheckForUpdatesAsync();
+            _ = Updater.RemoveOldFilesAsync(AppContext.BaseDirectory);
             if (Application.Current != null) Application.Current.SessionEnding += (_, _) => _exitConfirmed = true;
         }
 
@@ -289,7 +296,7 @@ namespace Cindra
             };
         }
 
-        private void ShowError(string message) => AppDialog.Show(this, DialogKind.Warning, message);
+        private void ShowError(string message) => AppDialog.Show(this, DialogKind.Warning, MaskAddresses(message));
 
         protected override void OnClosed(EventArgs e)
         {
@@ -308,6 +315,7 @@ namespace Cindra
             DeleteTempFiles();
 
             base.OnClosed(e);
+            StartUpdate();
             Environment.Exit(0);
         }
     }

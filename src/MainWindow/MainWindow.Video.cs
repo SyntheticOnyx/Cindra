@@ -17,6 +17,7 @@ namespace Cindra
         {
             _hideLocalPreview = BtnTogglePreview.IsChecked == true;
             UpdatePreviewButtonText();
+            FitDockLater();
 
             if (_client != null && _hideLocalPreview)
                 RemoveScreenTile(_client.ClientId);
@@ -150,7 +151,8 @@ namespace Cindra
 
             DetachSurface(tile);
             if (VideoCovered && tile.Pip == null) return;
-            var surface = new VideoSurface(queue, width, height);
+            var backdrop = tile.Pip?.Background == Brushes.Black ? Colors.Black : ((SolidColorBrush)Paint("Brush.Surface")).Color;
+            var surface = new VideoSurface(queue, width, height, backdrop);
             surface.Failed += () =>
             {
                 _nativeVideoFailed = true;

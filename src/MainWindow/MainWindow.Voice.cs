@@ -26,6 +26,8 @@ namespace Cindra
             _hotkeys.Talk = _config.TalkKey;
             _hotkeys.MuteMic = _config.MuteMicKey;
             _hotkeys.MuteAudio = _config.MuteAudioKey;
+            _hotkeys.PauseStream = _config.PauseStreamKey;
+            _hotkeys.PauseStreamPressed += key => Dispatcher.BeginInvoke(() => PauseByHotkey(key));
             _hotkeys.TalkChanged += _audioService.SetTalkKey;
             _hotkeys.MuteMicPressed += key => Dispatcher.BeginInvoke(() => ToggleByHotkey(BtnMuteMic, key));
             _hotkeys.MuteAudioPressed += key => Dispatcher.BeginInvoke(() => ToggleByHotkey(BtnMuteAudio, key));
@@ -52,6 +54,15 @@ namespace Cindra
 
             button.IsChecked = button.IsChecked != true;
             _notifier?.Play(button.IsChecked == true ? NotificationSound.Leave : NotificationSound.Join, SldNotifyVol.Value);
+        }
+
+        private void PauseByHotkey(Hotkey key)
+        {
+            if (!_screenCapture.IsCapturing) return;
+            if (key.TypesText && AppInFocus && Keyboard.FocusedElement is TextBoxBase or PasswordBox) return;
+
+            SetStreamPaused(!_screenCapture.Paused);
+            _notifier?.Play(_screenCapture.Paused ? NotificationSound.Leave : NotificationSound.Join, SldNotifyVol.Value);
         }
 
         private void UpdateVoiceStatus()
@@ -84,7 +95,8 @@ namespace Cindra
             {
                 (BtnKeyTalk, BtnClearTalk, _config.TalkKey),
                 (BtnKeyMic, BtnClearMic, _config.MuteMicKey),
-                (BtnKeyAudio, BtnClearAudio, _config.MuteAudioKey)
+                (BtnKeyAudio, BtnClearAudio, _config.MuteAudioKey),
+                (BtnKeyPause, BtnClearPause, _config.PauseStreamKey)
             })
             {
                 button.Content = button == _capturing ? T("hotkey.press") : key?.ToString() ?? T("hotkey.none");
@@ -103,7 +115,7 @@ namespace Cindra
         private void BtnClearHotkey_Click(object sender, RoutedEventArgs e)
         {
             EndCapture();
-            SetHotkey(sender == BtnClearTalk ? BtnKeyTalk : sender == BtnClearMic ? BtnKeyMic : BtnKeyAudio, null);
+            SetHotkey(sender == BtnClearTalk ? BtnKeyTalk : sender == BtnClearMic ? BtnKeyMic : sender == BtnClearAudio ? BtnKeyAudio : BtnKeyPause, null);
         }
 
         private void SetHotkey(Button target, Hotkey? key)
@@ -112,9 +124,12 @@ namespace Cindra
             if (target == BtnKeyMic || key?.Same(_config.MuteMicKey) == true) _config.MuteMicKey = target == BtnKeyMic ? key : null;
             if (target == BtnKeyAudio || key?.Same(_config.MuteAudioKey) == true) _config.MuteAudioKey = target == BtnKeyAudio ? key : null;
 
+            if (target == BtnKeyPause || key?.Same(_config.PauseStreamKey) == true) _config.PauseStreamKey = target == BtnKeyPause ? key : null;
+
             _hotkeys.Talk = _config.TalkKey;
             _hotkeys.MuteMic = _config.MuteMicKey;
             _hotkeys.MuteAudio = _config.MuteAudioKey;
+            _hotkeys.PauseStream = _config.PauseStreamKey;
             RefreshHotkeyButtons();
             UpdateVoiceStatus();
             SaveCurrentConfig();

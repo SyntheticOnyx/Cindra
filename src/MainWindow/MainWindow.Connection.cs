@@ -34,7 +34,7 @@ namespace Cindra
             catch (Exception ex)
             {
                 DisconnectAll();
-                AppDialog.Show(this, DialogKind.Error, DescribeHostFailure(ex));
+                AppDialog.Show(this, DialogKind.Error, MaskAddresses(DescribeHostFailure(ex)));
             }
         }
 
@@ -277,8 +277,8 @@ namespace Cindra
 
         private void SetConnectionUiState(bool isConnected = false, bool isConnecting = false)
         {
-            BtnHost.IsEnabled = !isConnected && !isConnecting;
-            BtnJoin.IsEnabled = !isConnected && !isConnecting;
+            BtnHost.IsEnabled = !isConnected && !isConnecting && !_updating;
+            BtnJoin.IsEnabled = !isConnected && !isConnecting && !_updating;
             BtnDisconnect.IsEnabled = isConnected;
             TxtUsername.IsEnabled = !isConnected;
             TxtIp.IsEnabled = !isConnected;
