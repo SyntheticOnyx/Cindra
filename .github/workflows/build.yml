@@ -31,6 +31,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          $zip = "Cindra-$env:TAG-win-x64.zip"
+          $zip = "Cindra-$($env:TAG.TrimStart('v'))-Windows.zip"
           Compress-Archive -Path publish\* -DestinationPath $zip
           gh release upload $env:TAG $zip --clobber

@@ -87,7 +87,7 @@ Cindra is a lightweight, open-source alternative to Discord and Google Meet for 
 
 ## 🚀 Quick start
 
-1. Download `Cindra-...-win-x64.zip` from the [**Releases**](https://github.com/SyntheticOnyx/Cindra/releases) page.
+1. Download `Cindra-...-Windows.zip` from the [**Releases**](https://github.com/SyntheticOnyx/Cindra/releases) page.
 2. Extract it and run `Cindra.exe`, keeping the `Languages` folder next to it. No .NET installation is needed.
 3. **Host:** type your name, optionally a password, and click **Create Room**. Send your address to your friends.
 4. **Guests:** type your name, the host's address and the password, and click **Join Room**.
